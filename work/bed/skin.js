@@ -2,20 +2,21 @@ const cv=$('cv'),g=cv.getContext('webgl2',{alpha:true,antialias:true,preserveDra
 function makeProgram(){
  const pr=g.createProgram();
  for(let [type,src] of [[g.VERTEX_SHADER,`
- layout(location=0) in vec3 pos;layout(location=1) in vec3 nor;layout(location=2) in vec2 uv;layout(location=3) in vec4 ids;layout(location=4) in vec4 wt;
+ layout(location=0) in vec3 pos;layout(location=1) in vec3 nor;layout(location=2) in vec2 uv;layout(location=3) in vec4 ids;layout(location=4) in vec4 wt;layout(location=5) in vec4 vertexColor;
  uniform highp sampler2D bones;uniform mat4 node,cam;uniform int rig;
- out vec3 normal;out vec2 st;
+ out vec3 normal;out vec2 st;out vec4 vc;
  mat4 joint(float j){int k=int(j);return mat4(texelFetch(bones,ivec2(0,k),0),texelFetch(bones,ivec2(1,k),0),texelFetch(bones,ivec2(2,k),0),texelFetch(bones,ivec2(3,k),0));}
  void main(){
  mat4 m=node;
  if(rig==1)m=joint(ids.x)*wt.x+joint(ids.y)*wt.y+joint(ids.z)*wt.z+joint(ids.w)*wt.w;
- vec4 p=m*vec4(pos,1.);gl_Position=cam*p;normal=mat3(m)*nor;st=uv;
+ vec4 p=m*vec4(pos,1.);gl_Position=cam*p;normal=mat3(m)*nor;st=uv;vc=vertexColor;
  }`],[g.FRAGMENT_SHADER,`
  uniform sampler2D albedo;uniform vec4 tint;uniform float cut;uniform vec3 shade,eye;uniform int dark;
- in vec3 normal;in vec2 st;out vec4 color;
+ in vec3 normal;in vec2 st;in vec4 vc;out vec4 color;uniform bool unlit;
  void main(){
- vec4 c=texture(albedo,st);c.a*=tint.a;if(c.a<cut)discard;
- c.rgb*=pow(max(tint.rgb,vec3(0.)),vec3(.4545));
+ vec4 c=texture(albedo,st);c.a*=tint.a*vc.a;if(c.a<cut)discard;
+ c.rgb*=pow(max(tint.rgb*vc.rgb,vec3(0.)),vec3(.4545));
+ if(unlit){color=vec4(c.rgb*(dark==1?vec3(.77,.8,.92):vec3(1.)),cut<.03?c.a:1.);return;}
  vec3 n=length(normal)>.0001?normalize(normal):vec3(0.,0.,1.);
  float l=dot(n,normalize(vec3(-.42,.72,.67))),rim=pow(1.-abs(dot(n,eye)),3.);
  vec3 s=mix(vec3(.82,.78,.86),pow(max(shade,vec3(0.)),vec3(.4545)),.39);
@@ -28,7 +29,7 @@ function makeProgram(){
   if(!g.getShaderParameter(shader,g.COMPILE_STATUS))throw Error(g.getShaderInfoLog(shader));g.attachShader(pr,shader);g.deleteShader(shader)
  }
  g.linkProgram(pr);if(!g.getProgramParameter(pr,g.LINK_STATUS))throw Error(g.getProgramInfoLog(pr));
- g.useProgram(pr);const u={};for(const k of 'bones albedo node cam rig tint cut shade eye dark'.split(' '))u[k]=g.getUniformLocation(pr,k);
+ g.useProgram(pr);const u={};for(const k of 'bones albedo node cam rig tint cut shade eye dark unlit'.split(' '))u[k]=g.getUniformLocation(pr,k);
  g.uniform1i(u.bones,1);g.uniform1i(u.albedo,0);g.enable(g.DEPTH_TEST);g.depthFunc(g.LEQUAL);g.blendFuncSeparate(g.SRC_ALPHA,g.ONE_MINUS_SRC_ALPHA,g.ONE,g.ONE_MINUS_SRC_ALPHA);return u
 }
 let u;
@@ -42,7 +43,7 @@ async function prepare(obj){
  let pixels=0;
  for(const q of obj.items){
   q.va=g.createVertexArray();cleanup.push(()=>g.deleteVertexArray(q.va));g.bindVertexArray(q.va);
-  q.pb=buffer(0,q.a,3);buffer(1,q.normal,3);buffer(2,q.uv,2);buffer(3,q.j,4);buffer(4,q.w,4);buffer(0,q.idx,1,g.ELEMENT_ARRAY_BUFFER);
+  q.pb=buffer(0,q.a,3);buffer(1,q.normal,3);q.uvBuffer=buffer(2,q.uv,2);buffer(3,q.j,4);buffer(4,q.w,4);buffer(5,q.color,q.dimensional);buffer(0,q.idx,1,g.ELEMENT_ARRAY_BUFFER);
   q.blend=q.m.alphaMode==='BLEND';q.cut=q.blend?.008:q.m.alphaMode==='MASK'?(q.m.alphaCutoff??.5):0;
   q.texture=white;
   if(q.tex!=null&&q.tex>=0){
@@ -73,12 +74,15 @@ function draw(obj,camera,eye,effects){
   if(q.m.doubleSided)g.disable(g.CULL_FACE);else g.enable(g.CULL_FACE);
   if(q.skin){g.activeTexture(g.TEXTURE1);g.bindTexture(g.TEXTURE_2D,q.skin.t)}
   g.activeTexture(g.TEXTURE0);g.bindTexture(g.TEXTURE_2D,q.texture);
-  g.uniformMatrix4fv(u.node,false,q.n.m);g.uniform1i(u.rig,q.skin?1:0);g.uniform4fv(u.tint,q.base);g.uniform3fv(u.shade,q.shade);g.uniform1f(u.cut,q.cut);
-  g.bindVertexArray(q.va);
-  let list=Object.keys(q.effects),key=list.map(k=>effects[k]||0).join(',');
+  g.uniformMatrix4fv(u.node,false,q.n.m);g.uniform1i(u.rig,q.skin?1:0);g.uniform1i(u.unlit,q.m.extensions?.KHR_materials_unlit?1:0);g.uniform4fv(u.tint,q.base);g.uniform3fv(u.shade,q.shade);g.uniform1f(u.cut,q.cut);
+  g.bindVertexArray(q.va);if(!q.color)g.vertexAttrib4f(5,1,1,1,1);
+  if(q.uvBuffer&&q.previousVariant!==obj.variant){
+   g.bindBuffer(g.ARRAY_BUFFER,q.uvBuffer);g.bufferSubData(g.ARRAY_BUFFER,0,q.variants[obj.variant]||q.uv);q.previousVariant=obj.variant
+  }
+  let active=q.n.clipWeights||effects,list=Object.keys(q.effects),key=list.map(k=>active[k]||0).join(',');
   if(list.length&&key!==q.last){
    q.last=key;const b=q.morph??=new Float32Array(q.a.length);b.set(q.a);
-   for(let k of list)if(effects[k]){let f=q.effects[k];for(let i=0;i<b.length;i++)b[i]+=f[i]*effects[k]}
+   for(let k of list)if(active[k]){let f=q.effects[k];for(let i=0;i<b.length;i++)b[i]+=f[i]*active[k]}
    g.bindBuffer(g.ARRAY_BUFFER,q.pb);g.bufferSubData(g.ARRAY_BUFFER,0,b)
   }
   if(q.idx)g.drawElements(g.TRIANGLES,q.cnt,g.UNSIGNED_INT,0);else g.drawArrays(g.TRIANGLES,0,q.cnt)

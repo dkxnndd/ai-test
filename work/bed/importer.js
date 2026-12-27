@@ -58,6 +58,16 @@ function read(buffer){
     for(let l=0;l<3;l++){lo[l]=min(lo[l],pt[l]);hi[l]=max(hi[l],pt[l])}
    }
    const effects={};
+   const studio=d.asset?.generator==='Yukina Atelier / 0.6';
+   let variants={};
+   if(studio){
+    const keys=d.meshes[n.mesh].extras?.targetNames||[];
+    keys.forEach((name,i)=>{if(p.targets?.[i]?.POSITION!=null)effects['target'+i]=get(p.targets[i].POSITION)});
+    for(const b of p.extensions?.KHR_materials_variants?.mappings||[]){
+     const slot=d.materials?.[b.material]?.pbrMetallicRoughness?.baseColorTexture?.texCoord;
+     if(slot===1&&attr.TEXCOORD_1!=null)for(const i of b.variants)variants[i]=get(attr.TEXCOORD_1)
+    }
+   }
    for(const key of ['blink','blink_l','blink_r','blinkleft','blinkright','joy','happy','aa','a','relaxed','fun']){
     for(const b of exps[key]||[])if((b.node===n.i||b.mesh===n.mesh)&&p.targets?.[b.index]?.POSITION!=null){
      const delta=get(p.targets[b.index].POSITION),dst=effects[key]??=new Float32Array(a.length);for(let i=0;i<dst.length;i++)dst[i]+=delta[i]*b.weight;
@@ -65,12 +75,27 @@ function read(buffer){
    }
    const m=d.materials?.[p.material]||{},pm=m.pbrMetallicRoughness||{},legacy=old?.materialProperties?.[p.material];
    const tex=pm.baseColorTexture?.index??legacy?.textureProperties?._MainTex;
-   items.push({n,skin,a,idx,j,w,cnt,normal:attr.NORMAL!=null?get(attr.NORMAL):null,uv:attr.TEXCOORD_0!=null?get(attr.TEXCOORD_0):null,tex,m,
+   const color=attr.COLOR_0==null?null:get(attr.COLOR_0);
+   const dimensional=color?color.length/(a.length/3):0;
+   if(color&&dimensional!==3&&dimensional!==4)throw Error('顶点颜色分量无效');
+   items.push({n,skin,a,idx,j,w,cnt,variants,color,dimensional,normal:attr.NORMAL!=null?get(attr.NORMAL):null,uv:attr.TEXCOORD_0!=null?get(attr.TEXCOORD_0):null,tex,m,
     base:pm.baseColorFactor||legacy?.vectorProperties?._Color||[1,1,1,1],effects,shade:m.extensions?.VRMC_materials_mtoon?.shadeColorFactor||legacy?.vectorProperties?._ShadeColor?.slice(0,3)||[.76,.7,.84]})
   }
  }
  if(!items.length||!isFinite(hi[1]-lo[1])||hi[1]<=lo[1])throw Error('没有可显示的三角网格');
  const height=hi[1]-lo[1],center=lo.map((l,i)=>(l+hi[i])/2);
  const head=nodes[bones.head]?.m,face=head?cl((head[13]-lo[1])/height+.045,.72,.95):.875;
- return {d,part,items,root,order,nodes,skins,bones,lo,hi,height,center,face,tris,kind:now?'VRM 1.0':old?'VRM 0.x':'GLB',palette}
+ let clip=null;
+ if(d.asset?.generator==='Yukina Atelier / 0.6'){
+  const animation=d.animations?.find(a=>a.name==='Hello');
+  if(animation){
+   const tracks=animation.channels.map(({sampler,target})=>{
+    const s=animation.samplers[sampler],times=get(s.input),values=get(s.output),size=values.length/times.length;
+    if(times.length<2||!Number.isInteger(size)||size>16||size<1||!nodes[target.node])throw Error(bad);
+    return {times,values,size,node:nodes[target.node],key:target.path}
+   });
+   clip={tracks,duration:tracks.reduce((n,item)=>max(n,item.times.at(-1)),0)}
+  }
+ }
+ return {d,part,items,root,order,nodes,skins,bones,lo,hi,height,center,clip,variant:-1,face:clip ? .69 : face,tris,kind:now?'VRM 1.0':old?'VRM 0.x':'GLB',palette}
 }

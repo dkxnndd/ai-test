@@ -1,6 +1,18 @@
 let avatar=null,running=false,loading=false,paused=false,rest=false,clock=0,waveAt=-8,turnAt=-8,mode=0,yaw=0,pitch=0,zoom=1,panX=0,panY=0,tipTimer,prev=0,refurl='',scale=1,px=0,py=0;
 function say(msg,stay=false){clearTimeout(tipTimer);$('status').hidden=!msg;$('status').textContent=msg;if(!stay)tipTimer=setTimeout(()=>$('status').hidden=true,4600)}
 function reset(i=mode){mode=i;panX=panY=yaw=pitch=0;zoom=1;[...$('views').children].forEach((b,j)=>b.classList.toggle('on',j===i));schedule()}
+function studyClip(o,time){
+ const t=cl(time,0,o.clip.duration);
+ for(let tr of o.clip.tracks){
+  const {times,values,node,size,key}=tr;let k=1;
+  while(k<times.length-1&&times[k]<t)k++;
+  let a=cl((t-times[k-1])/(times[k]-times[k-1]||1),0,1),v=[];
+  for(let i=0;i<size;i++){let r=values[(k-1)*size+i];v.push(r+(values[k*size+i]-r)*a)}
+  if(key==='rotation')node.local=trs({...node,rotation:v.map(x=>x/(hypot(...v)||1))});
+  if(key==='weights'){node.clipWeights={};v.forEach((x,j)=>node.clipWeights['target'+j]=x)}
+ }
+ for(let n of o.order)n.m=mm(o.nodes[n.parent]?.m||o.root,n.local);
+}
 function pose(o,t){
  const h=t-waveAt,b=t-turnAt,w=rest?0:smooth(h/.78)*smooth((3.3-h)/.75),turn=smooth(b/.48)*smooth((3.65-b)/.6)*cos((b-.8)*1.35),breathe=sin(2.12*t);
  for(const n of o.order){
@@ -47,12 +59,20 @@ function render(t){
  const proj=I();proj[0]=2/(size*aspect);proj[5]=2/size;proj[10]=-.24/o.height;proj[11]=-.16/size;
  $('greet').hidden=rest||clock-waveAt<.39||clock-waveAt>3.05;
  $('shadow').hidden=mode!==0||zoom!==1||panX!==0||panY!==0||Math.abs(pitch)>.1||size>1.29*o.height;
- const fx=pose(o,clock);
+ let fx={};
+ if(o.clip){studyClip(o,clock-waveAt);$('greet').hidden=true;$('hello').classList.toggle('on',clock-waveAt<o.clip.duration)}
+ else fx=pose(o,clock);
  draw(o,mm(proj,mo),[B*C,D,A*C],fx);
- if(!paused&&!rest&&o.bones.head!=null)schedule()
+ if(!paused&&!rest&&(o.bones.head!=null||o.clip&&clock-waveAt<o.clip.duration))schedule()
 }
 function schedule(){if(!running&&avatar){running=true;requestAnimationFrame(render)}}
+$('hello').onclick=()=>{waveAt=clock;paused=false;schedule()};
+for(let [button,index] of [['warm',0],['hearts',1]])$(button).onclick=()=>{
+ avatar.variant=avatar.variant===index?-1:index;updateButtons();schedule()
+};
 function updateButtons(){
+ $('study').hidden=!avatar?.clip;
+ $('warm').classList.toggle('on',avatar?.variant===0);$('hearts').classList.toggle('on',avatar?.variant===1);
  $('rest').classList.toggle('on',rest);$('play').textContent=paused?'继续':'暂停';
  $('actions').hidden=avatar?.bones.head==null;$('wave').hidden=avatar?.bones.rightUpperArm==null||avatar?.bones.rightLowerArm==null;
 }
@@ -67,7 +87,7 @@ async function openModel(f){
   u??=makeProgram();next=read(await f.arrayBuffer());await prepare(next);
   avatar?.dispose();avatar=next;avatar.hasBlink=avatar.items.some(q=>q.effects.blink);clock=0;waveAt=turnAt=-8;rest=false;paused=matchMedia('(prefers-reduced-motion: reduce)').matches;
   $('bar').hidden=$('replace').hidden=$('info').hidden=false;$('welcome').hidden=true;$('tip').hidden=true;
-  $('info').textContent=f.name+'　·　'+next.kind+'　·　'+Math.round(next.tris).toLocaleString('zh-CN')+' 三角面　·　'+(next.bones.head==null?'静态查看':Object.keys(next.bones).length+' 个人形骨骼节点');
+  $('info').textContent=f.name+'　·　'+next.kind+'　·　'+Math.round(next.tris).toLocaleString('zh-CN')+' 三角面　·　'+(next.clip?'胸像动画':next.bones.head==null?'静态查看':Object.keys(next.bones).length+' 个人形骨骼节点');
   updateButtons();reset(0);say('')
  }catch(e){next?.dispose?.();console.warn(e);say(/^[\u4e00-\u9fff]/.test(e.message)?e.message:'无法打开模型，请检查它是否完整、未压缩且包含贴图。')}
  finally{loading=false}

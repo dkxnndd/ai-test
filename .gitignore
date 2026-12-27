@@ -40,3 +40,5 @@ receipt*.json
 work/five*.jpg
 work/rig*.jpg
 work/sheet.jpg
+work/six*
+work/browser-export/
