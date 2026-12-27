@@ -1,0 +1,56 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src blob: data:; connect-src 'none'; object-src 'none'; base-uri 'none'">
+<title>雪奈 · 试模室</title>
+<style>
+*{box-sizing:border-box} [hidden]{display:none!important}
+:root{--fg:#2e3049;--dim:#565976;--paper:#fffdf9db;--line:#44426024;--accent:#504976;--tint:#eae5f7;--glow:#fffbf7;--air:#dadbeb;--floor:#c1c5de}
+body{color:var(--fg);background:var(--air);user-select:none;font:14px/1.6 'Segoe UI','Microsoft YaHei UI',sans-serif;margin:0;overflow:hidden}
+body.night{--fg:#fffbfc;--dim:#c9cce4;--paper:#242438ef;--line:#ffffff2b;--accent:#d5ccff;--tint:#403b5e;--glow:#49415e;--air:#26233a;--floor:#1b1d2b}
+main{display:flex;height:100dvh;background:radial-gradient(ellipse at 50% 42%,var(--glow),var(--air) 65%,var(--floor));position:relative}
+section,aside{position:relative;overflow:hidden}section{flex:1}aside{width:40%;background:#15162210;border-right:1px solid var(--line)}
+canvas,#photo{position:absolute;inset:0;display:block;width:100%;height:100%;touch-action:none;cursor:grab;object-fit:contain}canvas:active,#photo:active{cursor:grabbing}
+header,footer,#status,#tip,#info,#mode,#greet{position:absolute;z-index:1}header,footer,nav,.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header{left:3%;right:3%;top:22px;justify-content:space-between;pointer-events:none}
+header>*{pointer-events:auto}strong{letter-spacing:.15em;font-size:18px}.label{font-size:10px;letter-spacing:.26em;color:var(--dim);font-weight:600}
+button{cursor:pointer;font:inherit;border-radius:10px;background:none;color:inherit;padding:8px 14px;border:0;white-space:nowrap}
+button:hover{background:var(--tint)}button:focus-visible{outline:2px solid var(--accent)}
+.primary,button.on{background:var(--accent);color:var(--glow)}body.night .primary,body.night button.on{color:#231c39}.primary:hover{filter:brightness(1.12);background:var(--accent)}
+.glass{padding:5px;background:var(--paper);border-radius:15px;box-shadow:0 6px 28px #22213c0e;border:1px solid var(--line);backdrop-filter:blur(12px)}
+#welcome{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;width:min(490px,93%);padding:30px 0;color:var(--dim)}
+h1{margin:10px 0 7px;font:500 clamp(23px,3.5vw,34px)/1.4 "Songti SC",SimSun,serif;color:var(--fg);letter-spacing:.085em}
+p{margin:0 0 23px}.big{font-size:16px;padding:11px 32px;border-radius:12px;box-shadow:0 5px 15px #46377024}
+small{display:block;margin-top:19px;font-size:12px;color:var(--dim)}footer{bottom:22px;left:0;right:0;justify-content:center}
+footer nav{gap:2px}#tip{color:var(--dim);font-size:12px;bottom:15px;left:0;right:0;text-align:center;pointer-events:none}
+#status{top:81px;left:50%;transform:translateX(-50%);padding:10px 17px;max-width:92%;width:max-content;pointer-events:none}
+#info{top:82px;left:3%;max-width:75%;padding:6px 11px;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;pointer-events:none}
+#mode{right:18px;bottom:20px;font-size:13px}#greet{left:50%;top:19%;transform:translateX(-50%);padding:6px 20px;pointer-events:none}
+#shadow{position:absolute;bottom:9.2%;left:50%;width:min(46%,34vh);height:4%;transform:translate(-50%,50%);background:radial-gradient(ellipse,#2c25384d,#38364b14 47%,transparent 70%);pointer-events:none}
+.drag main{outline:4px dashed var(--accent);outline-offset:-12px}
+@media(max-width:770px),(max-height:570px){button{font-size:12px;padding:7px 8px}header{top:8px}header .label,#tip{display:none}strong{font-size:15px}footer{gap:4px;bottom:8px}#info,#status{top:55px}#mode{right:4px;bottom:10px}.glass{padding:3px}#welcome svg{width:92px;height:88px}#welcome p{font-size:12px}#welcome{padding:0}aside{width:36%}}
+@media(max-width:600px){main{flex-direction:column}aside{width:100%;height:30%;border-bottom:1px solid var(--line)}footer{position:fixed}#mode{top:auto}header{gap:2px}footer nav{gap:0}#welcome h1{font-size:21px}#welcome small{font-size:11px}}
+#greet{left:auto;right:6%;top:auto;bottom:19%;transform:none}#mode{left:14px;right:auto;bottom:90px}#info{max-width:min(34%,360px);font-size:11px;opacity:.83}
+@media(max-width:600px){#mode{bottom:6px;left:6px}#info{top:61px;max-width:36%}#panel:not([hidden])+section #info{top:6px}}
+</style></head>
+<body><main>
+<aside hidden id="panel"><img draggable="false" id="photo" alt="我的参考图"><nav id="mode" class="glass"><button id="fit">复位参考图</button><button id="close">收起</button></nav></aside>
+<section id="stage"><div id="shadow" hidden></div><canvas id="cv"></canvas>
+<div id="welcome">
+<svg width="152" height="144" viewBox="0 0 156 146" fill="none" aria-hidden="true">
+ <circle cx="78" cy="72" r="65" fill="#b2abd6" opacity=".18"/><circle cx="78" cy="72" r="57" stroke="currentColor" stroke-dasharray="1 5" opacity=".42"/>
+ <g stroke="#676188" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M31 85 Q26 50 38 32 L62 49 Q79 44 94 49 L118 32 Q128 56 125 85 C119 125 37 125 31 85Z" fill="#fffdfa"/><path d="M40 54 L43 43 52 51 M104 51 L113 43 116 54" fill="#e5adc5" stroke="#e5adc5"/><path d="M50 80q8 9 16 0m24 0q8 9 16 0M73 91q2 3 5-1q3 4 6 1M78 89v-2 M27 84l14 2M26 94l16-3m87-7-14 2m15 8-16-3"/><path d="M78 114q19-12 17 3t-17 2q-19 13-17-3t17-2" fill="#8f88b8"/><circle cx="78" cy="116" r="4" fill="#a5c9ec"/></g><path d="M126 14Q127 26 139 27Q127 28 126 40Q125 28 113 27Q125 26 126 14M20 90Q21 98 29 99Q21 100 20 108Q19 100 11 99Q19 98 20 90" fill="#b38a49"/></svg>
+<div class="label">YUKINA &nbsp; / &nbsp; MODEL STUDY</div>
+<h1>把角色拖到这里</h1><p>选择 VRM 或内嵌贴图的 GLB 模型<br>可同时放入一张参考图，左右对照</p>
+<button class="primary big" id="open">选择本地模型</button>
+<small>文件只在本机打开，不会上传或修改原件</small></div>
+<div hidden class="glass" id="info"></div><div id="greet" class="glass" hidden>晚上好！</div>
+</section></main>
+<header><strong>雪奈 <span style="opacity:.44"> / </span> 试模室</strong><nav class="glass"><button id="light">夜景</button><button id="compare">＋ 参考图</button><button id="replace" hidden>换模型</button></nav></header>
+<div id="status" hidden role="status" class="glass"></div>
+<footer hidden id="bar"><nav class="glass" id="views"><button class="on">全身</button><button>半身</button><button>面部</button><button id="side">侧面</button></nav><nav class="glass" id="actions"><button id="rest">原姿势</button><button id="look">转头</button><button id="wave">挥手</button><button id="play">暂停</button></nav></footer>
+<div id="tip">拖动旋转　·　滚轮缩放　·　按住右键平移　·　双击复位</div>
+<input type="file" id="model" accept=".vrm,.glb" hidden><input type="file" id="ref" accept="image/jpeg,image/png,image/webp" hidden>
+<script>
+'use strict';
+/*CODE*/
+</script></body></html>

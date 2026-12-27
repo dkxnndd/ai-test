@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>雪奈 · 角色预览 0.4</title><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box}body{background:#bdc6d8;overflow:hidden;margin:0;font:14px/1.5 "Microsoft YaHei UI",sans-serif;user-select:none;color:#292f4b}canvas{display:block;width:100vw;height:100dvh;cursor:grab;outline:none;touch-action:none}canvas:active{cursor:grabbing}
+header,footer,.bar,.angles,.sign,#hello,.brand{display:flex;align-items:center}
+header,footer,.angles,#speech{position:fixed;pointer-events:none}
+header{left:3vw;right:3vw;top:4vh;justify-content:space-between;align-items:flex-start}
+.brand{gap:13px;color:#292e4b}.brand svg{width:44px;height:44px;stroke:currentColor;stroke-width:1.1;fill:none;stroke-linecap:round;stroke-linejoin:round}.brand strong{font:600 27px/1.25 "Yu Mincho","Microsoft YaHei UI",serif;letter-spacing:7px}.brand div span{display:block;font:600 10px/1.3 Georgia;letter-spacing:4.7px}.brand small{padding:4px 0 4px 16px;border-left:1px solid #33406650;letter-spacing:1.5px;font-size:12px}
+.bar,#speech{border:1px solid #ffffff8c;pointer-events:auto;background:#fcfcffbc;box-shadow:0 4px 21px #15103710;backdrop-filter:blur(16px);padding:5px;border-radius:16px;gap:2px}
+button{font:500 13px/1.4 "Microsoft YaHei UI",sans-serif;color:inherit;cursor:pointer;background:none;outline-offset:2px;border:0;border-radius:11px;padding:0 14px;min-height:37px;white-space:nowrap;transition:background .17s}button:hover{background:#ffffffa8}button:active{transform:scale(.97)}
+button[aria-pressed=true],#hello{color:white;background:#353c60}
+.angles{flex-direction:column;gap:12px;top:54%;left:3vw;align-items:flex-start}
+.sign{font-size:12px;font-weight:600;letter-spacing:2px;gap:9px}
+.sign:before{content:'';display:block;width:22px;height:1px;background:currentColor}
+.angles button{padding:0 12px}
+footer{bottom:4vh;left:0;right:0;justify-content:center;gap:10px;flex-wrap:wrap}
+footer #hello{gap:12px;pointer-events:auto;padding:0 22px;font-weight:600;border-radius:16px;border:1px solid #ffffff47;box-shadow:0 4px 20px #353c6038;height:49px}
+#hello:hover{background:#475380}kbd{padding:2px 6px;color:#353c60;background:#fffd;border-radius:5px;font-weight:600}
+body:has(#speech:not([hidden])) .angles{opacity:0;pointer-events:none}
+body:has(#speech:not([hidden])) .angles .bar{pointer-events:none}
+.angles{transition:opacity .18s}
+#speech{left:calc(50% + min(18vw,23vh));top:35%;padding:15px 22px;border-bottom-left-radius:3px;font-size:16px;pointer-events:none}
+#speech b{display:block;font-size:12px;font-weight:600;color:#6767a0;margin-bottom:4px}
+#hint{position:fixed;right:3vw;top:50%;font-size:12px;line-height:2.2;letter-spacing:1.4px;text-align:right;color:#3c496a;pointer-events:none}
+body:has(#night[aria-pressed=true]) :is(#hint,.brand,.sign){color:#ecebfd}
+#loading{position:fixed;inset:44% 0 auto;text-align:center;white-space:pre-wrap}
+.clean header,.clean footer,.clean #hint,.clean .angles,[hidden]{display:none!important}
+@media(max-width:1030px){#hint,.brand small{display:none}.angles{top:auto;bottom:calc(3vh + 60px);left:0;right:0;align-items:center}.sign{display:none}footer{bottom:3vh}header{top:2vh}.brand{gap:7px}.brand svg{width:27px;height:27px}.brand strong{font-size:21px;letter-spacing:4px}.brand div span{font-size:8px;letter-spacing:2.4px}button{padding:0 9px;font-size:12px;min-height:31px}footer #hello{height:43px;padding:0 14px}#speech{left:auto;right:5%;top:56%;font-size:14px}}
+@media(max-width:610px){.angles{flex-direction:row;justify-content:center;gap:6px}kbd,.brand svg{display:none}header button{padding:0 7px;font-size:11px}.bar{padding:4px}footer{gap:6px}.angles button{padding:0 7px}footer #hello{height:41px}.angles{bottom:calc(3vh + 49px)}}
+@media(max-height:490px){header{top:2vh}.angles{top:38%;bottom:auto;left:2vw;right:auto;flex-direction:column}.sign,#hint{display:none}footer{bottom:2vh}}
+</style></head><body>
+<canvas id="cv" tabindex="0" aria-label="可拖动旋转查看的雪奈三维模型"></canvas>
+<header><div class="brand"><svg viewBox="0 0 32 32"><path d="M16 1v30M3 8.5l26 15M3 23.5l26-15M11 4l5 5 5-5M11 28l5-5 5 5M3 15l7-2-2-7M24 26l-2-7 7-2M3 17l7 2-2 7M24 6l-2 7 7 2"/></svg><div><strong>雪奈</strong><span>YUKINA</span></div><small>角色预览</small></div>
+<div class="bar"><button id="night">夜色</button><button id="eco">高清</button><button id="paused">暂停</button><button id="reset">复位</button></div></header>
+<div id="hint">拖动旋转　/　滚轮缩放<br>H 隐藏界面　/　R 复位</div>
+<div class="angles"><div class="sign">头部动作</div><div class="bar"><button id="left">向左看</button><button id="center">回正</button><button id="right">向右看</button></div><div class="bar"><button id="follow" title="开启后雪奈会随镜头转头">视线跟随</button></div></div>
+<div id="speech" hidden aria-live="polite"><b>雪奈</b>欢迎回来，今天过得好吗？</div>
+<footer><div class="bar" id="views"><button>半身</button><button>全身</button><button>面部</button></div><button id="hello"><kbd>F</kbd>打招呼</button></footer>
+<div id="loading">正在准备雪奈的模型…</div><script>'use strict';
+/*PREVIEW*/
+</script></body></html>
