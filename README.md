@@ -1,6 +1,23 @@
 # 雪奈的小屋
 
-Windows 浏览器日系三维角色和场景实验。0.7 继续调整原创脸型、刘海和表情，另有 Unity 6.3 工程生成代码。旧版 0.6 保留方便对比。
+## 0.8 全身动作试作
+
+当前版本使用 VRoid Studio 的 CC0 样模 HairSample_Female，调整脸型、五官、头发、服装与饰品。角色有 54 个人形映射和 41 个面部形变。可离线预览十种表情与动作组合。可输出 VRM 和一份记录完整打招呼动作的 GLB。旧版浏览器与室内场景保留。
+
+使用方式、底模链接和软件依赖见 [工作说明](work/eight/README.md)。本仓库保留构建源码。模型、打包成品和参考图均不提交。
+
+从仓库根目录运行。先按说明放好对应底模，确保 Node.js 能找到 sharp。浏览器测试需要 Playwright 和 Chrome。
+
+```powershell
+node work/eight/build.cjs
+node work/eight/page.cjs
+node work/eight/animate.cjs
+node work/eight/check.cjs
+node work/eight/test.cjs
+pwsh -File work/eight/package.ps1
+```
+
+生成后双击 `outputs/Yukina-Snowdrop-08.html`。脚本依赖此前仓库中的 `work/bed` 与 `work/unity`。浏览器和动作数据已实测，Unity 与 Blender 中的渲染待确认。按你的模型和渲染环境调整材质。
 
 ## 0.7 预览和 Unity 工程
 

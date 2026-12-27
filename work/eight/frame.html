@@ -1,0 +1,36 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>雪奈 · 雪落时分</title>
+<style>
+*{box-sizing:border-box}body{--blue:#47476b;--text:#2d2b45;--glass:#ffffffa6;margin:0;overflow:hidden;font-family:"Segoe UI","Microsoft YaHei",sans-serif;color:var(--text);height:100svh;background:radial-gradient(ellipse at 35% 41%,#fffdfb 0%,#f4eef6 44%,#d9dfef 84%,#d2ddef)}
+body.night{background:radial-gradient(ellipse at 34% 41%,#65729b,#353757 47%,#17182b);--glass:#25263fc9;--text:#f1edf7;--blue:#97b2ff}
+canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
+header,footer,section,.help{position:fixed;display:flex;align-items:center}
+header{inset:30px 4% auto;justify-content:space-between;pointer-events:none}
+.logo{display:flex;align-items:center;gap:14px}.logo svg{width:41px;height:45px;color:var(--blue)}h1{line-height:1.1;letter-spacing:.15em;font-weight:600;font-size:26px;margin:0}
+small{display:block;font-size:10px;letter-spacing:.28em;margin-top:7px;font-weight:600;opacity:.75}
+nav,section,footer{background:var(--glass);box-shadow:0 15px 42px #584f8121,inset 0 0 0 1px #ffffff7f;border-radius:24px;backdrop-filter:blur(17px)}
+nav,footer{display:flex;pointer-events:auto;padding:6px;gap:4px;flex-wrap:nowrap}
+button{border:0;background:transparent;color:inherit;font:500 14px inherit;font-family:inherit;font-size:14px;white-space:nowrap;cursor:pointer;padding:11px 16px;border-radius:20px;transition:background .18s, box-shadow .18s}button:hover{background:#998fce22}button.on{color:white;background:#505178;box-shadow:0 4px 10px #5355802e}
+section{right:5%;top:50%;transform:translateY(-50%);width:257px;padding:22px;align-items:stretch;flex-direction:column;gap:17px}h2{font-weight:600;font-size:18px;margin:0}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.row button{font-size:13px;padding:7px 11px;background:#9799ce22}.row button.on{background:#505178}
+#poses{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+#poses button{padding:12px 8px;border:1px solid #8f89b825;display:flex;align-items:center;justify-content:center;gap:10px;border-radius:14px}
+#poses svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+#poses button:not(.on){background:#8786b00b}#poses button:not(.on):hover{background:#a3a6cd31}
+.track{border-top:1px solid #8786ac33;padding-top:15px;font-size:13px}
+footer{bottom:5%;left:36.5%;transform:translateX(-50%)}.help{bottom:5%;right:5%;line-height:2;font-size:12px;opacity:.75}#msg{position:fixed;top:44%;left:34%;transform:translate(-50%,-50%);text-align:center}
+body.clean header,body.clean footer,body.clean section,body.clean .help{display:none}
+@media(max-width:870px){.help{display:none}section{right:2%;width:213px;padding:14px;gap:12px}#poses button{font-size:13px;gap:5px}button{padding:10px 12px}}
+@media(max-width:680px){header{inset:14px 4% auto}.logo{gap:6px}.logo svg{width:26px}.logo h1{font-size:20px}.logo small{font-size:8px}button{font-size:12px;padding:8px 11px}
+section{left:3%;width:94%;top:auto;bottom:12px;transform:none;padding:11px 12px;border-radius:18px;gap:9px}
+h2{font-size:14px}#poses{grid-template-columns:repeat(5,1fr);gap:5px}#poses button{flex-direction:column;padding:6px 0;gap:3px;font-size:12px}#poses svg{width:18px;height:18px}.track{position:absolute;right:97px;top:12px;padding:0;border:0}.track span{display:none}.row button{font-size:12px}footer{bottom:211px;left:50%;padding:4px}#msg{left:50%;top:35%}}
+@media(max-height:610px) and (min-width:681px){header{top:10px}section{gap:5px;padding:11px;top:54%}#poses button{padding:7px}.track{padding-top:5px}footer{bottom:9px}.help{display:none}}
+</style><body>
+<canvas id="cv" aria-label="雪奈全身三维模型"></canvas>
+<header><div class="logo"><svg viewBox="-24 -24 48 48" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"><path id="a" d="M0-21V21M-6-16L0-10L6-16M-6 16L0 10L6 16"/><use href="#a" transform="rotate(60)"/><use href="#a" transform="rotate(120)"/><circle r="6"/></svg><div><h1>雪奈</h1><small>YUKINA · 08</small></div></div>
+<nav><button id="night">夜景</button><button id="still">暂停</button><button id="download">导出 VRM</button></nav></header>
+<section><div class="row"><h2>表情与动作</h2><button id="auto">轮播</button></div><div id="poses"></div>
+<div class="row track"><span>目光</span><button id="track">跟随鼠标</button></div></section>
+<footer id="angles"><button>全身</button><button class="on">半身</button><button>近看</button><button>侧面</button><button id="spin">环绕</button></footer>
+<div class="help">拖动旋转　滚轮缩放　双击回正<br>按 H 隐藏界面　空格暂停</div>
+<div id="msg">正在载入雪奈…</div>
+<script id="data" type="application/octet-stream">__MODEL__</script><script>/*CODE*/</script></body></html>

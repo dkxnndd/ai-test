@@ -64,3 +64,6 @@ work/unity/Studio/*.csproj
 work/unity/Studio/*.sln*
 work/unity/Studio/ProjectSettings/*
 !work/unity/Studio/ProjectSettings/ProjectVersion.txt
+
+# Offline 0.8 release embeds local mesh data
+outputs/Yukina-Snowdrop-08.html
