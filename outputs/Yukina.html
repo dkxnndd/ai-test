@@ -1,0 +1,520 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>雪奈的小屋 · 猫娘观察日记</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#37334d;background:linear-gradient(120deg,#fdf8f4,#f5f2fe 62%,#e7eafa);font:15px/1.6 "Microsoft YaHei UI","PingFang SC",sans-serif;min-height:100vh}
+main{width:min(1480px,95%);margin:auto;padding:20px 0}header,.row,nav,.actions,form,.tabs{display:flex;align-items:center;gap:10px}header{margin-bottom:18px}.push{margin-left:auto}
+button,select,input{font:inherit;color:inherit;border:none;outline-offset:3px}
+button,select{background:#f4f1fb;padding:8px 14px;border-radius:13px;cursor:pointer;font-size:14px;font-weight:600;transition:background .18s,transform .18s}button:hover{background:#e9e1fd;transform:translateY(-1px)}button:disabled,select:disabled{opacity:.5;cursor:wait}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #8674d5}
+.primary,.active,.primary:hover{background:#6954b5;color:white}.primary:hover{background:#56429e}.logo{height:52px;width:52px;flex:none}h1,h2,h3,p{margin:0}h1{font-size:23px;line-height:1.36;letter-spacing:1px}small,.hint{color:#77728f;font-size:13px}.kicker{font:600 10px/1.3 Arial;letter-spacing:2.4px;color:#8f80ba}select,header button{background:white;border:1px solid #e4dff1}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 356px;gap:18px}
+.side,.scene{background:#ffffffed;border:1px solid #fff;border-radius:25px;box-shadow:0 10px 35px #4235760c;overflow:hidden}
+.scene,.side{height:clamp(600px,calc(100vh - 146px),920px);display:flex;flex-direction:column}
+.stage{position:relative;isolation:isolate;flex:1;min-height:0;background:radial-gradient(ellipse at 55% 41%,#ffede6 5%,#e4dcfb 62%,#c9c9f1)}
+.stage:before{content:"";position:absolute;inset:0;background:radial-gradient(#fff9 1.2px,transparent 1.7px) 0 0/23px 23px;mask-image:linear-gradient(125deg,#000,transparent 35%,transparent 60%,#000);z-index:-1}
+canvas{display:block;width:100%;height:100%;position:absolute;inset:0;cursor:grab;touch-action:none}canvas:active{cursor:grabbing}
+.hud,nav{position:absolute;top:18px;left:18px}.hud,nav button,#state{background:#fffffff2;padding:8px 14px;border-radius:14px;font-size:13px;box-shadow:0 4px 12px #45398c0c}
+.hud{font-weight:600;font-variant-numeric:tabular-nums}nav{left:auto;right:18px}nav button{padding:8px 12px}
+#state{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);max-width:96%;width:max-content;font-weight:600;color:#584691}
+.actions{padding:16px 18px;flex-wrap:wrap}.actions button{min-width:68px}.side{padding:20px}.portrait{height:48px;width:48px;border-radius:50%;background:#eee9ff;display:grid;place-items:center;color:#7157be;font-size:27px}
+h2{font-size:19px}.green{color:#32836f;font-size:12px}.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px 20px;margin:18px 0 22px}.stat{font-size:13px;font-weight:600}.stat b{float:right}.bar{height:7px;border-radius:8px;background:#f3eff8;overflow:hidden;margin-top:5px}.bar i{display:block;height:100%;border-radius:8px;transition:width .4s}
+.tabs{background:#f4f1fa;padding:4px;border-radius:14px;gap:3px}.tabs button{background:none;padding:6px 1px;flex:1}.tabs .chosen{color:#6851b7;background:white;box-shadow:0 2px 5px #30236712}
+.panel{min-height:0;flex:1;display:flex;flex-direction:column;gap:12px;padding-top:14px} [hidden]{display:none!important}
+.scroll{overflow:auto;scrollbar-width:thin;scrollbar-color:#ded6f1 transparent;min-height:0;overflow-wrap:anywhere}
+#messages{flex:1;padding-right:4px}.bubble{padding:11px 14px;background:#f2effb;border-radius:5px 17px 17px;max-width:91%;width:fit-content;margin:0 0 10px;font-size:14px;white-space:pre-wrap}
+.bubble.mine{margin-left:auto;color:#fff;background:#7761be;border-radius:17px 5px 17px 17px}.note{color:#837a99;font-size:12px;text-align:center;margin:9px 0}
+.quick{display:flex;gap:6px;flex-wrap:wrap}.quick button{font-size:13px;padding:6px 10px;color:#62509a;background:#f2eefb}.quick button:hover{background:#e9defd}
+form{background:#faf8fe;border:1px solid #e5dff2;border-radius:16px;padding:5px;gap:4px}input[type=text]{flex:1;min-width:0;width:100%;background:transparent;padding:6px 9px;font-size:14px;outline:0}form:focus-within{border-color:#9075db}form button{flex:none}
+h3{font-size:15px}.line{border-bottom:1px solid #eeeaf6;padding:11px 0;font-size:13px;overflow-wrap:anywhere}.line button{padding:4px 9px;font-size:12px}.line b,summary{color:#5e4d9a}label{display:block;font-size:14px}input{accent-color:#7155bb}input[type=range]{width:100%}details,pre{font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}summary{cursor:pointer}#history{margin-top:8px}footer{margin:12px 4px;font-size:13px;color:#77728f}
+dialog{border:none;border-radius:22px;width:min(520px,94vw);color:inherit;box-shadow:0 25px 80px #26234d30;padding:24px}dialog::backdrop{background:#32295163;backdrop-filter:blur(4px)}dialog p{margin:12px 0;font-size:14px}.warn{color:#94404a}#error{position:absolute;inset:30% 10% auto;background:white;border-radius:18px;padding:15px}#notice{color:#8d4b5c;font-size:13px}
+@media(max-width:1060px){.layout{grid-template-columns:minmax(0,1fr) 320px}.actions .hint{display:none}.side{padding:14px}}
+@media(max-width:810px){.layout{display:flex;flex-direction:column}.scene{height:auto}.stage{flex:none;height:clamp(320px,88vw,550px)}.side{height:610px}.kicker{display:none}main{padding-top:10px}h1{font-size:18px}header{flex-wrap:wrap;gap:6px;margin-bottom:10px}.logo{width:36px;height:36px}header button,select{padding:6px 8px;font-size:13px}nav,.hud{top:9px}.hud{left:9px}nav{right:9px;gap:5px}.hud,nav button,#state{font-size:12px;padding:6px 9px}#state{bottom:8px}.actions{padding:10px;gap:5px}.actions button{min-width:0;padding:7px 10px}}
+</style></head>
+<body><main>
+<header>
+<svg viewBox="0 0 60 60" class="logo" aria-hidden="true"><rect x="1" y="1" width="58" height="58" rx="19" fill="#7560bf"/><path d="M12 30L13 13Q14 10 25 20Q30 19 35 20L46 12Q48 12 48 31C54 54 7 54 12 30Z" fill="#fff7f0"/><path d="M19 31q3 4 6 0m10 0q3 4 6 0M27 36q1 4 3 1q2 3 3-1" stroke="#574779" stroke-width="2.1" fill="none" stroke-linecap="round"/><path d="M32 4l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#ffdd86"/></svg>
+<div><h1>雪奈的小屋</h1><div class="kicker">YUKINA · ROOM DIARY</div></div>
+<select id="mode" class="push" aria-label="选择决策方式"><option value="rule">离线规则</option><option value="deepseek-flash">DeepSeek Flash</option><option value="deepseek-v4-pro">DeepSeek Pro</option><option value="ollama">Ollama 本机接口</option></select>
+<button id="help">玩法</button>
+</header>
+<div class="layout">
+<section class="scene">
+<div class="stage">
+<canvas id="room" aria-label="三维卧室，拖动旋转视角，滚轮缩放"></canvas>
+<div class="hud">☾　<span id="clock"></span></div>
+<nav><button id="portrait">角色特写</button><button id="home">全景</button></nav>
+<div id="state"></div><div id="error" hidden></div>
+</div>
+<div class="actions"><button id="pause">Ⅱ 暂停</button><button id="next" class="primary">下一步 ›</button><button id="speed">1× 速度</button><span class="hint push">拖动旋转视角　·　滚轮缩放</span></div>
+</section>
+<aside class="side">
+<div class="row"><div class="portrait">❄</div><div><h2>雪奈</h2><small id="goal"></small></div><span id="status" class="push green"></span></div>
+<div class="stats" id="stats"></div>
+<div class="tabs"><button class="chosen" data-tab="talk">对话</button><button data-tab="book">记忆</button><button data-tab="lab">实验室</button></div>
+<section class="panel" id="talk">
+<div class="scroll" id="messages" aria-live="polite"></div>
+<div class="quick"><button>摸摸头</button><button>去玩电脑</button><button>吃点东西</button><button>去睡觉</button><button>读本书</button><button>看窗外</button></div>
+<span id="notice" hidden></span>
+<form id="send"><input id="msg" type="text" autocomplete="off" maxlength="280" placeholder="和雪奈说点什么…" aria-label="对话"><button class="primary">发送</button></form>
+</section>
+<section class="panel scroll" id="book" hidden>
+<h3>雪奈的记事本</h3>
+<label><input type="checkbox" id="recall" checked> 决策时读取记事本</label>
+<label><input type="checkbox" id="recent" checked> 向模型提供最近 6 条对话</label>
+<p class="hint">说「记住我喜欢蓝莓」或直接添加。最多保留 12 条。删除笔记后，聊天记录仍可能包含相同信息。</p>
+<form id="remember"><input id="memo" type="text" maxlength="80" placeholder="添加一条笔记" aria-label="笔记"><button>记住</button></form>
+<div id="memories"></div><button id="clearChat">清空聊天记录</button>
+</section>
+<section class="panel scroll" id="lab" hidden>
+<h3>实验 01　她会听我的吗？</h3>
+<p class="hint">暂停后把精力调到 10，发「去玩电脑」。再调到 90，保持饱腹度大于 25，重复指令。对比行动记录。</p>
+<div id="sliders"></div><div class="quick"><button id="test">去玩电脑</button><button id="baseline">恢复初始数值</button></div>
+<h3>实验 02　让模型自己选</h3>
+<p class="hint">选好模型后可以让它自主决定 3 回合。每回合请求一次，完成后恢复定时规则。切到后台会暂停倒计时。</p>
+<button id="trial">开始 3 回合实验</button>
+<h3>行动记录</h3><div id="usage" class="hint"></div>
+<div id="history"></div>
+<button id="reset" class="warn">清除本地存档并重开</button>
+</section>
+</aside></div>
+<footer id="foot"></footer>
+</main>
+<dialog id="guide"><div class="row"><h2>第一次来小屋</h2><button id="close" class="push">关闭</button></div>
+<p><b>先观察。</b> 拖动画面转动视角，滚轮缩放。「角色特写」跟随雪奈。1 倍速每 25 秒做一次日常决定，每回合推进 10 分钟。暂停只停止自动回合，手动操作仍有效。</p>
+<p><b>试着交流。</b> 离线规则识别快捷指令、「我叫小林」「记住…」「你记得什么」「你为什么…」等句式。普通闲聊使用预设回答。切换模型后才有自由对话。</p>
+<p><b>做实验。</b> 按 F2 打开实验室，可改数值和查看每一步的数据。离线时精力低于 20 优先休息，饱腹度低于 25 优先进食。模型可以提出不同建议，程序只执行允许的动作。</p>
+<p><b>接入模型。</b> 解压项目，用 Start.cmd 启动，在本机窗口配置服务。手动发消息或点「下一步」会请求选中的模型，定时行动默认用本地规则。实验室可授权连续 3 个模型回合。API 按服务商规则计费。请勿输入隐私信息。</p>
+<p class="hint">对话、记忆、状态保存在当前浏览器，记录面板仅保留本次打开的最近 15 次行动。源码压缩包里的说明书有完整实验步骤。</p>
+</dialog>
+<script>
+// 小型 WebGL2 渲染器。世界坐标为 X 向右、Y 向上、Z 向前，使用弧度。
+function createRenderer(canvas){
+ const gl=canvas.getContext('webgl2',{antialias:true,alpha:true});
+ if(!gl) throw Error('请用开启硬件加速的新版 Chrome 或 Edge 打开，当前浏览器没有启用 WebGL 2。');
+ function shader(type,source){
+  const s=gl.createShader(type); gl.shaderSource(s,source); gl.compileShader(s);
+  if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s
+ }
+ const pr=gl.createProgram();
+ gl.attachShader(pr,shader(gl.VERTEX_SHADER,`#version 300 es
+ layout(location=0) in vec3 pos;
+ layout(location=1) in vec3 norm;
+ layout(location=2) in mat4 model;
+ layout(location=6) in vec4 ink;
+ uniform mat4 view;
+ out vec3 n;
+ out vec4 color;
+ void main(){
+ gl_Position=view*model*vec4(pos,1.);
+ n=transpose(inverse(mat3(model)))*norm;
+ color=ink;
+ }`));
+ gl.attachShader(pr,shader(gl.FRAGMENT_SHADER,`#version 300 es
+ precision highp float;
+ in vec3 n;
+ in vec4 color;
+ out vec4 outColor;
+ void main(){
+ vec3 N=normalize(n);
+ float d=dot(N,normalize(vec3(-.38,.85,.45)));
+ float light=.75+.17*smoothstep(-.24,.08,d)+.12*max(d,0.);
+ vec3 c=color.rgb*vec3(light,light,light*.91+.10)+vec3(.048,.031,.080)*(1.-max(d,0.));
+ outColor=vec4(mix(c,color.rgb,color.a),1.);
+ }`));
+ gl.linkProgram(pr); if(!gl.getProgramParameter(pr,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(pr));
+ gl.useProgram(pr);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);
+ const loc=gl.getUniformLocation(pr,'view'), meshes={};
+ function mesh(name,arr){
+  const vao=gl.createVertexArray();gl.bindVertexArray(vao);
+  gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(arr),gl.STATIC_DRAW);
+  function attrib(i,size,stride,offset,step){gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,size,gl.FLOAT,false,stride*4,offset*4);gl.vertexAttribDivisor(i,step)}
+  attrib(0,3,6,0,0); attrib(1,3,6,3,0);
+  const buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
+  for(let i=0;i<5;i++)attrib(i+2,4,20,i*4,1);
+  meshes[name]={vao,buffer,count:arr.length/6,items:[],fixed:0}
+ }
+ const cube=[];
+ for(let a=0;a<3;a++)for(const s of [-1,1])for(const [u,v] of [[0,0],[0,1],[1,1],[0,0],[1,0],[1,1]]){
+  let p=[0,0,0],n=[0,0,0];n[a]=s;p[a]=s*.5;p[(a+1)%3]=u-.5;p[(a+2)%3]=v-.5;cube.push(...p,...n)
+ }
+ mesh('box',cube);
+ const {PI,cos,sin}=Math;
+ function surface(name,N,M,vertex){
+  const arr=[];
+  for(let i=0;i<N;i++)for(let j=0;j<M;j++)for(const [k,h] of [[0,0],[1,0],[1,1],[0,0],[1,1],[0,1]])arr.push(...vertex((i+k)*PI*2/N,(j+h)/M));
+  mesh(name,arr)
+ }
+ for(const [name,n,m] of [['ball',22,14],['dot',10,6]])surface(name,n,m,(a,t)=>{
+  let b=PI*(t-.5),p=[sin(a)*cos(b),sin(b),cos(a)*cos(b)];return [...p.map(v=>v*.5),...p]
+ });
+ for(const [name,r,N,offset] of [['tube',1,28,0],['cone',0,24,0],['bell',.42,32,0],['ear',0,3,Math.PI]]){
+  surface(name,N,5,(a,t)=>{
+   let i=Math.round(t*5),top=i>=3,w=i===0||i===5?0:top?r:1,cap=i<2||i>3;
+   let x=sin(a+offset),z=cos(a+offset);
+   return [x*w*.5,top?.5:-.5,z*w*.5,cap?0:x,cap?(top?1:-1):(1-r)*.5,cap?0:z]
+  })
+ }
+ const I=[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1];
+ function mul(a,b){
+  const r=Array(16);
+  for(let i=0;i<16;i++){let j=i&3,k=i-j;r[i]=a[j]*b[k]+a[j+4]*b[k+1]+a[j+8]*b[k+2]+a[j+12]*b[k+3]}return r
+ }
+ function trans(x,y,z,rx=0,ry=0,rz=0,w=1,h=1,d=1){
+  const a=cos(rx),b=sin(rx),c=cos(ry),s=sin(ry),e=cos(rz),f=sin(rz);
+  return [(c*e+s*b*f)*w,a*f*w,(-s*e+c*b*f)*w,0,(-c*f+s*b*e)*h,a*e*h,(s*f+c*b*e)*h,0,s*a*d,-b*d,c*a*d,0,x,y,z,1]
+ }
+ let frame=I;
+ function group(x,y,z,rx,ry,rz,cb,scale=1){let saved=frame;frame=mul(frame,trans(x,y,z,rx,ry,rz,scale,scale,scale));cb();frame=saved}
+ const colors=new Map();
+ function add(type,x,y,z,w,h,d,c,rx=0,ry=0,rz=0){
+  if(!colors.has(c)){let s=parseInt(c,16);colors.set(c,[(s>>16)/255,((s>>8)&255)/255,(s&255)/255,c.endsWith('!')?1:0])}
+  meshes[type].items.push(...mul(frame,trans(x,y,z,rx,ry,rz,w,h,d)),...colors.get(c))
+ }
+ const sections=[];
+ function section(kind,draw){
+  const start=Object.values(meshes).map(m=>m.items.length);
+  draw();
+  sections.push({kind,start,end:Object.values(meshes).map(m=>m.items.length)})
+ }
+ function freeze(){for(const m of Object.values(meshes))m.fixed=m.items.length}
+ function render(yaw,pitch,span,x,y,z){
+  let ar=canvas.clientWidth/Math.max(1,canvas.clientHeight),W=Math.round(canvas.clientWidth*Math.min(1.75,window.devicePixelRatio||1)),H=Math.round(W/ar);
+  if(canvas.width!==W||canvas.height!==H){canvas.width=W;canvas.height=H}
+  gl.viewport(0,0,W,H);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  let a=cos(yaw),b=sin(yaw),c=cos(pitch),s=sin(pitch),u=2/span,v=u*ar;
+  const view=mul([a*u,-b*s*v,-b*c/25,0,0,c*v,-s/25,0,-b*u,-a*s*v,-a*c/25,0,0,0,0,1],trans(-x,-y,-z));
+  gl.uniformMatrix4fv(loc,false,view);
+  const cut=sections.filter(({kind})=>kind==='left'?b<-.51:a<-.26);
+  for(const [i,m] of Object.values(meshes).entries()){
+   let items=m.items;
+   if(cut.length){
+    items=m.items.slice();
+    for(let j=cut.length-1;j>=0;j--){let {start,end}=cut[j];items.splice(start[i],end[i]-start[i])}
+   }
+   gl.bindVertexArray(m.vao);gl.bindBuffer(gl.ARRAY_BUFFER,m.buffer);
+   gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(items),gl.DYNAMIC_DRAW);
+   gl.drawArraysInstanced(gl.TRIANGLES,0,m.count,items.length/20);
+   m.items.length=m.fixed
+  }
+ }
+ return {add,group,freeze,render,section}
+}
+
+</script><script>
+// 房间和猫娘全部由可编辑的立体几何组件构成。
+function room(canvas,actor){
+ const {add,group:G,freeze,render,section}=createRenderer(canvas),{PI,sin,cos}=Math;
+ const [B,S,D,C,T,L,E]=['box','ball','dot','tube','cone','bell','ear'].map(k=>add.bind(null,k));
+ const white='fff6ea',lilac='c2b6ee',wood='c18177',rose='ff9ba9',blue='6763a6',gold='ffca6c',mint='81d1c2',dark='494267';
+ function star(x,y,z,r,c='ffe491!',u=0){G(x,y,z,0,u,0,()=>{for(let i=0;i<5;i++){let a=i*PI*.4;S(sin(a)*r*.36,cos(a)*r*.36,0,r*.68,r*1.28,r*.36,c,0,0,-a)}})}
+ function plant(x,y,z,r){
+  G(x,y,z,0,0,0,()=>{L(0,.21,0,.56,.42,.56,'ee937e',PI);C(0,.44,0,.6,.10,.6,white);
+  for(let i=0;i<9;i++){let a=i*2.4;S(.21*cos(a),.67+(i%3)*.08,.21*sin(a),.23,.66,.19,['529f91','71c3a4','9edd97'][i%3],.76*sin(a),0,-.72*cos(a))}},r)
+ }
+ // 木地板和两面墙
+ B(0,-.19,0,8.52,.35,6.48,'ae7583'); B(0,-.06,0,8.46,.17,6.41,'fdc5a7');
+ for(let i=0;i<14;i++){
+  B(0,.028,3-i*.46,8.4,.03,.45,['f1bf9f','fcd1ae','fac7a6'][i%3]);
+  for(let j=0;j<3;j++)B(-4.14+2.9*j+(i%3)*.96,.045,3-i*.46,.012,.004,.45,'eab390')
+ }
+ section('left',()=>B(-4.16,1.94,0,.2,4,6.44,'c4bde9'));
+ section('back',()=>{
+ B(0,1.94,-3.14,8.54,4,.19,'e6cae9');
+ for(let i=0;i<19;i++)B(-4+i*.45,2.3,-3.039,.115,3.14,.01,'f1d9ef');
+ });
+ for(let j=0;j<2;j++)section(j?'left':'back',()=>G(j?-4.04:0,0,j?0:-3.016,0,j?PI/2:0,0,()=>{
+  let len=j?6.38:8.45;
+  B(0,.47,0,len,.91,.09,'ae9fd6');for(let i=0;i<len/.34-1;i++)B(-len/2+.15+i*.34,.47,.054,.305,.85,.04,'c4b8ea');
+  for(let y of [.14,.94,3.94])B(0,y,.07,len+.07,.12,.16,white)
+ }));
+ // 晚霞窗景
+ section('back',()=>{
+ G(-.58,2.39,-2.97,0,0,0,()=>{
+  B(0,0,0,2.99,2.48,.15,white);
+  const sky=['5d62ab!','6b76c6!','8187df!','9296ec!','aba2f3!','c4affb!','f2bbda!','ffc8c1!'];
+  sky.forEach((c,i)=>B(0,.96-i*.274,.09,2.78,.28,.04,c));
+  S(.66,.51,.13,.55,.55,.03,'fff4c4!');S(.77,.6,.15,.48,.48,.03,'787dd1!');
+  for(let i=0;i<19;i++){let x=sin(i*6.98)*1.26;D(x,cos(i*52)*.72+.25,.16,.05,.05,.03,'fff6bd!')}
+  for(let i=0;i<12;i++){let x=-1.25+i*.227,h=.28+sin(i*4)*.18; B(x,-1+h/2,.15,.22,h,.05,'716aaf!');D(x,-1+h*.7,.185,.046,.07,.02,'ffda90!')}
+  B(0,0,.2,.092,2.31,.07,white);B(0,-.18,.2,2.84,.07,.07,white);B(0,-1.23,.17,3.24,.12,.48,white);
+  for(let i of [-1,1]){for(let j=0;j<4;j++){let x=i*(1.14+j*.154);S(x,.29,.28,.28,2.21,.22,j%2?'f7a7be':'ffc7c9',0,0,-i*.17);L(x,-.96,.3,.32,.72,.24,'ffb8c3',0,0,i*.15)}
+  B(i*1.49,-.65,.37,.68,.11,.21,gold)}
+  B(0,1.25,.24,3.66,.07,.08,'bd868a')
+ });
+ for(let i=0;i<23;i++){let x=-3.84+i*.35,y=3.81-.34*Math.abs(sin((i+1)*.285));B(x,y,-2.44,.37,.028,.03,'9d7583',0,0,-.25*cos((i+1)*.285)*Math.sign(sin((i+1)*.285)));D(x,y-.07,-2.44,.104,.142,.11,'fff3ad!')}
+ });
+ // 床、抱枕与猫脸靠垫
+ B(-2.86,.35,-.56,1.94,.45,3.83,wood);B(-2.86,.72,-2.4,2.01,1.42,.19,'f8bd9a');
+ for(let i of [-1,1]){C(-2.86+.91*i,.7,-2.4,.17,1.48,.17,wood);S(-2.86+.91*i,1.48,-2.4,.24,.24,.24,gold)}
+ B(-2.86,.68,-.56,1.93,.33,3.65,white);B(-2.86,.821,.052,2.01,.28,2.55,'938bd4');
+ for(let j=0;j<7;j++)B(-2.86,.97,-.98+j*.36,2.02,.03,.112,'b9b1ee');
+ B(-2.86,.97,-1.04,2.025,.155,.41,'ffe5df');
+ S(-2.91,.99,-1.79,1.75,.4,.91,'fff1ed');
+ S(-3.28,1.26,-1.54,.67,.57,.35,'ffd084');
+ for(let i of [-1,1]){T(-3.28+i*.2,1.5,-1.55,.25,.3,.22,'ffcf7e');D(-3.28+i*.136,1.26,-1.37,.05,.075,.046,dark)}
+ star(-2.41,1.23,-1.63,.39);
+ section('left',()=>{
+ // 左墙画框
+ for(let j=0;j<3;j++)G(-4,2.5+(j%2)*.23,-1.76+j*1.34,0,PI/2,0,()=>{
+  B(0,0,0,1,1.17,.12,white); B(0,0,.07,.83,.99,.05,[rose,blue,mint][j]);star(0,0,.13,.32)
+ });
+ });
+ section('back',()=>{
+ // 书架和盆栽
+ B(2.12,2.56,-2.79,2.25,.12,.55,wood);
+ for(let i=0;i<8;i++){let h=.42+.15*cos(i*1.5);B(1.18+i*.16,2.62+h/2,-2.74,.145,h,.35,[mint,rose,white,blue,gold][i%5]);B(1.18+i*.16,2.72,-2.557,.135,.04,.02,white)}
+ plant(2.84,2.63,-2.73,.83);plant(.14,1.24,-2.61,.54);
+ });
+ plant(-3.23,.05,2.12,1.34);
+ // 书桌与电脑
+ for(let x of [.97,2.74])for(let z of [-2.75,-1.88])B(x,.53,z,.11,1,.11,wood);
+ B(1.86,1.03,-2.31,2.24,.15,1.12,'f1ae91');B(1.86,1.111,-2.31,2.26,.05,1.14,white);
+ B(1.84,1.38,-2.47,.16,.58,.13,dark); B(1.84,1.73,-2.46,1.36,.87,.12,dark); B(1.84,1.75,-2.387,1.23,.71,.04,'8170c1!');
+ star(1.84,1.75,-2.35,.229);B(1.81,1.17,-1.97,.91,.052,.31,lilac);
+ for(let j=0;j<10;j++)for(let k=0;k<3;k++)B(1.422+j*.087,1.209,-2.06+.084*k,.072,.03,.062,white);
+ S(2.51,1.2,-1.99,.16,.119,.25,rose);plant(.98,1.12,-2.35,.57);
+ // 薄荷色冰箱
+ G(3.46,0,-1.4,0,-.38,0,()=>{
+  B(0,1.13,0,1.12,2.18,.98,'6ba4a5');
+  for(const [y,h] of [[.78,1.37],[1.87,.72]]){
+   B(0,y,.49,1.109,h,.16,'99dfd2');B(-.39,y,.63,.078,.34,.1,white)
+  }
+  B(.14,1.73,.59,.38,.36,.028,'fff3db',0,0,-.14);D(.14,1.88,.64,.107,.107,.06,rose);star(.21,1.14,.61,.15);
+  plant(.09,2.235,.05,.76)
+ });
+ // 绒毯
+ for(let [i,c] of ['df9b97','fff1ce','ef9eaf','ffc6c5'].entries())C(.1,.058+i*.012,.72,4.81-i*.239,.025,3.41-i*.2,c);
+ for(let j=0;j<22;j++)S(.1+2.08*cos(j*.2856),.109,.72+1.406*sin(j*.2856),.13,.015,.09,white);
+ for(let i=0;i<4;i++)G(1.39,0,.24+i*.48,0,i*.38,0,()=>star(0,.12,0,.13,'fff3db!',0)); 
+ freeze();
+ let yaw=.39,pitch=.39,zoom=1,focus=false,press=null;
+ canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);press=e};
+ canvas.onpointermove=e=>{if(press){yaw-=(e.clientX-press.clientX)*.009;pitch=Math.max(.06,Math.min(1.27,pitch+(e.clientY-press.clientY)*.006));press=e}};
+ canvas.onlostpointercapture=canvas.onpointerup=()=>press=null;
+ canvas.onwheel=e=>{e.preventDefault();zoom=Math.max(.68,Math.min(3.3,zoom*Math.exp(-e.deltaY*.001)))}; 
+ let x=0,z=.96,theta=.39,last=0,phase=0;
+ function frame(now){
+  requestAnimationFrame(frame);if(now-last<31)return;
+  const dt=Math.min(.08,(now-last)/1000);last=now;
+  if(!actor.pause)phase+=dt;
+  const [tx,tz]=actor.dest,dist=Math.hypot(tx-x,tz-z),walk=dist>.03,step=actor.pause?0:Math.min(dt*1.85,dist);
+  if(walk){x+=(tx-x)*step/dist;z+=(tz-z)*step/dist}
+  let target=walk?Math.atan2(tx-x,tz-z):.32+.14*sin(phase*1.4);
+  theta+=Math.atan2(sin(target-theta),cos(target-theta))*Math.min(1,dt*8);
+  const nearBed=actor.act==='睡觉'&&!walk;
+  if(nearBed){
+   G(x,1.50,.76,-1.48,0,0,()=>cat(phase,walk,actor.act),.92);
+   S(x,1.125,.325,1.945,1.72,2.18,'aaa2e7');
+   S(x,1.54,-.24,1.69,.89,.45,'ffe5df');
+   for(let j=0;j<3;j++)S(x,1.93-.055*j,.24+j*.23,1.04,.067,.084,'dcd0ff')
+  }
+  else{
+   S(x,.13,z,1.24,.018,.64,'cc8896');
+   G(x,.135,z,0,theta,0,()=>cat(phase,walk,actor.act),.92);
+  }
+  if(nearBed)for(let i=0;i<3;i++)D(x+.42+i*.16,1.98+i*.17+.08*sin(phase*2+i),z,.13-i*.022,.13-i*.022,.13-i*.022,'fffadd!');
+  let ratio=canvas.clientWidth/Math.max(1,canvas.clientHeight);
+  render(yaw,pitch,(focus?Math.max(3.4,3.65*ratio):Math.max(11.1,7.46*ratio))/zoom,focus?x:-.07,focus?1.42:1.69,focus?z:0)
+ }
+ requestAnimationFrame(frame);
+ function cat(t,walk,act){
+  const hair='e0e6ff',shine='fbfbff',shade='b1bce8',dress='373758',skin='ffe0cd',tie='649bfb';
+  let swing=walk?.56*sin(t*10):0,breathe=.022*sin(t*2.6)+(walk?.078*Math.abs(cos(t*10)):0);
+  for(let i of [-1,1])G(i*.17,.75,0,swing*i,0,0,()=>{
+   C(0,-.28,0,.196,.6,.2,white);S(0,-.64,.057,.263,.213,.4,dress);B(0,-.59,.16,.235,.055,.1,blue)
+  });
+  G(0,breathe,0,0,0,0,()=>{
+   for(let i=0;i<15;i++){let a=i*.14;D(.12+.81*sin(a),.68+i*i*.003+.1*sin(t*2+a),-.29-i*.021,.158,.18,.16,i>10?shine:shade)}
+   L(0,.913,0,1.09,.61,.84,dress);L(0,1.31,0,.53,.47,.42,dress,PI);
+   S(0,1.26,.214,.36,.49,.085,white);
+   for(let j=0;j<20;j++)S(.504*sin(j*.314),.62,.396*cos(j*.314),.201,.134,.16,white);
+   L(0,.96,.18,.746,.57,.55,white); S(0,1.139,0,.688,.141,.55,blue);
+   for(let i of [-1,1]){
+    S(i*.122,1.429,.304,.251,.174,.125,tie,0,0,i*.36);
+    G(i*.313,1.36,0,-swing*i-(act==='聊天'&&i===1&&!walk?1.91:!walk&&['吃饭','读书','玩电脑'].includes(act)?1.13:.22),0,i*(.24+.066*sin(t*3)),()=>{
+     S(0,-.1,0,.29,.345,.31,dress);C(0,-.287,0,.17,.34,.17,dress);L(0,-.47,0,.261,.135,.24,white);S(0,-.576,0,.18,.196,.18,skin)
+    })
+   }
+   S(0,1.417,.38,.088,.113,.08,gold);
+   if(!walk&&act==='读书')for(let i of [-1,1])B(i*.16,1.171,.545,.32,.37,.06,'669d9b',-.28,i*.28,0);
+   if(!walk&&act==='吃饭'){L(0,1.17,.51,.46,.21,.46,rose,PI);S(0,1.284,.51,.39,.134,.39,white)}
+   G(0,1.994,0,.033*sin(t*2),.06*sin(t*1.5),.043*sin(t*1.7),()=>{
+    S(0,-.251,-.283,1.42,1.694,.93,shade);
+    for(let i=-3;i<=3;i++)S(i*.198,-.5,-.352, .341,1.45-.023*i*i,.49,hair,0,0,i*.056);
+    S(0,.064,0,1.459,1.35,1.22,hair);S(0,-.068,.159,1.25,1.095,1.05,skin);
+    let blink=(!walk&&act==='睡觉')||t%4<.122;
+    for(let i of [-1,1]){
+     G(i*.24,-.108,.641,0,i*.317,0,()=>{
+      if(!blink){
+       S(0,0,0,.273,.34,.071,'fff8f5!');S(.005,-.002,.036,.214,.313,.041,'42386e!');S(.005,-.048,.051,.188,.214,.028,'736bd9!');S(.005,-.098,.065,.142,.105,.018,'7fddff!');S(.005,.015,.074,.088,.188,.015,'28264b!');
+       S(-.046,.072,.09,.079,.09,.025,'ffffff!');D(.046,-.06,.09,.04,.04,.018,'ffffff!');
+      }
+      S(0,blink?0:.145,.055,.291,.048,.064,'39304a!',0,0,i*.089);
+      S(i*.14,blink?.021:.16,.045,.088,.037,.04,'39304a!',0,0,i*.6);
+      S(0,.247,.005,.172,.03,.041,'8584b0!');
+      S(i*.107,-.18,-.04,.177,.071,.047,'ffacb8!')
+     });
+     S(i*.575,-.262,.241,.272,1.17,.443,hair,-.141,0,i*.07);
+     S(i*.59,-.211,.449,.087,.76,.067,shine,-.123);
+     G(i*.51,.607,-.038,0,i*.02,-i*.33,()=>{
+      T(0,.093,0,.552,.674,.45,shade);T(0,.111,.089,.491,.625,.338,shine);T(0,.117,.174,.317,.449,.223,'efa7be')
+     });
+     S(i*.577,.024,.477,.197,.171,.117,tie);S(i*.601,-.131,.471,.135,.244,.094,tie,0,0,i*.33);D(i*.585,-.018,.54,.094,.099,.066,gold)
+    }
+    for(let j=-2;j<=2;j++){
+     let a=j*.243;S(a,.357-.029*Math.abs(j),.512-.05*j*j,.367,.665-.048*Math.abs(j),.334,0===j?shine:hair,0,0,-.299+j*.125);
+     S(a-.037,.434,.669-.05*j*j,.134,.038,.028,shine,0,0,-.21)
+    }
+    for(let j=-4;j<=4;j++){let a=j*.186;S(.665*sin(a),.706*cos(a),.223,.187,.226,.155,white,0,0,-a)}
+    for(let i of [-1,1])S(.041*i,-.302,.642,.095,.026,.036,'ab5e72!',0,0,i*.3);
+   })
+  })
+ }
+ return {home(){focus=false;zoom=1;yaw=.39;pitch=.39},portrait(){focus=true;zoom=1;pitch=.14;yaw=.18}}
+}
+
+</script><script>
+'use strict';
+// 实验入口 1：修改门槛或行动数值，再重复同一个实验。
+const $=id=>document.getElementById(id), key='yukina_room_1';
+const actions={
+ '聊天':[[0,1.08],[-3,-2,5,2],'陪你聊一会儿','我来啦，耳朵借你一只，另一只要听窗外的雨。'],
+ '吃饭':[[2.99,.02],[46,-1,4,0],'去冰箱找点心','找到一碗热乎乎的饭，给你也留了一口。'],
+ '睡觉':[[-2.86,.02],[-6,52,3,0],'在床上补觉','让我睡十分钟，尾巴会替我守好闹钟的。'],
+ '读书':[[.71,-1.17],[-7,-8,4,0],'读一本书','今天挑了本星图册，想找找猫眼星云。'],
+ '玩电脑':[[1.86,-1.18],[-9,-14,10,0],'在书桌玩游戏','只玩一局哦。你坐旁边帮我看地图吧！'],
+ '看窗外':[[-.62,-1.82],[-5,-3,9,0],'去窗边看星星','月亮挂在窗框上，好像伸手就能摘到。']
+};
+const labels=['饱腹度','精力','心情','好感度'],colors=['#eeab59','#53b9a9','#9582df','#ee889f'],initial=[72,84,78,32];
+const names={'rule':'离线规则','deepseek-flash':'DeepSeek Flash','deepseek-v4-pro':'DeepSeek Pro',ollama:'Ollama'};
+let data={stats:[...initial],time:1120,act:'聊天',memo:[],chat:[['她','你来啦！我是雪奈。今晚想陪我看星星，还是一起玩一局游戏？'],['提示','试试「去玩电脑」，或者告诉雪奈你的名字。']],recall:true,recent:true};
+let canSave=true,mode='rule',busy=false,paused=false,rate=1,remaining=25,config={},events=[],calls=0,tokens=0,view,trial=0;
+try{let saved=JSON.parse(localStorage.getItem(key));if(saved&&Object.hasOwn(actions,saved.act)&&saved.stats?.length===4)data=saved}catch{canSave=false}
+const actor={act:data.act,dest:actions[data.act][0],pause:false};
+try{view=room($('room'),actor)}catch(e){$('error').hidden=false;$('error').textContent=e.message}
+function save(){try{localStorage.setItem(key,JSON.stringify(data))}catch{canSave=false}}
+function textEl(tag,t,cls=''){let e=document.createElement(tag);e.className=cls;e.textContent=t;return e}
+function clock(){return '第 '+(1+Math.floor(data.time/1440))+' 天　'+[Math.floor(data.time/60)%24,data.time%60].map(n=>String(n).padStart(2,'0')).join(':')}
+function say(who,s){data.chat.push([who,s]);data.chat=data.chat.slice(-50);showChat()}
+function showChat(){$('messages').replaceChildren(...data.chat.map(([w,s])=>textEl('div',s,w==='提示'?'note':w==='我'?'bubble mine':'bubble')));$('messages').scrollTop=1e6}
+function tab(id){for(const b of document.querySelectorAll('[data-tab]')){const yes=b.dataset.tab===id;$(b.dataset.tab).hidden=!yes;b.classList.toggle('chosen',yes)}if(id==='talk')showChat()}
+for(const b of document.querySelectorAll('[data-tab]'))b.onclick=()=>tab(b.dataset.tab);
+document.addEventListener('keydown',e=>{if(e.key==='F2'){e.preventDefault();tab($('lab').hidden?'lab':'talk')}});
+function journal(){
+ $('memories').replaceChildren();if(!data.memo.length)$('memories').append(textEl('p','还没有笔记。','hint'));
+ data.memo.forEach((s,i)=>{let row=textEl('div','','line row'),del=textEl('button','删除','push'),edit=textEl('button','编辑');
+ del.onclick=()=>{if(!busy){data.memo.splice(i,1);save();journal()}};
+ edit.onclick=()=>{if(busy)return;let n=prompt('修改这条笔记',s);if(n?.trim()){data.memo[i]=n.trim().slice(0,80);save();journal()}};
+ row.append(textEl('span',s),del,edit);$('memories').append(row)})
+}
+function addMemo(s){
+ if(!s)return;
+ if(s.startsWith('我叫'))data.memo=data.memo.filter(v=>!v.startsWith('我叫'));
+ data.memo=[...data.memo.filter(v=>v!==s),s.slice(0,80)].slice(-12);journal();save()
+}
+$('remember').onsubmit=e=>{e.preventDefault();if(!busy){addMemo($('memo').value.trim());$('memo').value=''}};
+for(let k of ['recall','recent']){$(k).checked=data[k];$(k).onchange=()=>{data[k]=$(k).checked;save()}}
+$('clearChat').onclick=()=>{if(!busy&&confirm('清除聊天和本页行动记录？记事本会保留。')){data.chat=[];events=[];showChat();historyList();save()}};
+$('reset').onclick=()=>{if(!busy&&confirm('确定清空这个浏览器中的小屋存档？')){try{localStorage.removeItem(key)}catch{}location.reload()}};
+function historyList(){
+ $('history').replaceChildren();
+ if(!events.length)$('history').append(textEl('p','执行一次行动后，这里会显示输入和结果。','hint'));
+ for(const e of events){
+  let row=textEl('div','','line');row.append(textEl('b',e.time+'　'+e.result.action+' · '+e.source),textEl('p',e.result.reason));
+  let d=textEl('details','');d.append(textEl('summary','查看输入、输出和变化'),textEl('pre',JSON.stringify(e,null,2)));row.append(d);$('history').append(row)
+ }
+}
+function paint(){
+ $('stats').innerHTML=labels.map((s,i)=>`<div class="stat">${s}<b>${data.stats[i]}</b><div class="bar"><i style="width:${data.stats[i]}%;background:${colors[i]}"></i></div></div>`).join('');
+ data.stats.forEach((n,i)=>{$('s'+i).value=n;$('n'+i).textContent=n});
+ $('goal').textContent=actions[data.act][2];$('clock').textContent=clock();
+ $('pause').textContent=paused?'▶ 继续':'Ⅱ 暂停';$('speed').textContent=rate+'× 速度';
+ $('status').textContent=busy?'正在请求…':paused?'已暂停':'● 自主生活中';
+ $('usage').textContent='本页已发起 '+calls+' 次模型请求，已报告 '+tokens+' Token（文本计量单位）';
+ $('trial').textContent=trial?'终止实验（还剩 '+trial+' 回合）':'开始 3 回合实验';
+ $('trial').disabled=busy&&!trial;
+ $('foot').textContent=(canSave?'本机存档':'存档不可用')+'　·　'+names[mode]+'　·　'+(trial?'模型自主实验中，还剩 '+trial+' 回合':mode==='rule'?'不联网，使用预设规则与台词':'手动操作请求模型，定时行动默认使用离线规则')+'　·　F2 实验室';
+ for(let b of document.querySelectorAll('form button,.quick button,#mode,#next,input[type=range],input[type=checkbox],#clearChat,#reset'))b.disabled=busy;
+ tickLabel()
+}
+function tickLabel(){$('state').textContent=busy?'雪奈在想怎么回答…':actions[data.act][2]+'　·　'+(paused?'自动回合已暂停':Math.ceil(remaining/rate)+' 秒后行动')}
+labels.forEach((s,i)=>{
+ const l=textEl('label',s+'　');let n=textEl('b','');n.id='n'+i;
+ const r=document.createElement('input');r.type='range';r.id='s'+i;r.min=0;r.max=100;r.oninput=()=>{data.stats[i]=Number(r.value);paint();save()};l.append(n,r);$('sliders').append(l)
+});
+$('baseline').onclick=()=>{data.stats=[...initial];save();paint()};
+$('pause').onclick=()=>{paused=!paused;paint()};
+$('speed').onclick=()=>{rate=rate===1?3:rate===3?6:1;paint()};
+$('portrait').onclick=()=>view?.portrait();$('home').onclick=()=>view?.home();
+$('help').onclick=()=>$('guide').showModal();$('close').onclick=()=>$('guide').close();
+function notice(s=''){$('notice').textContent=s;$('notice').hidden=!s}
+$('trial').onclick=()=>{
+ if(trial){trial=0;paint();return}
+ if(mode==='rule'){alert('请先从顶部选择一个已配置的模型。离线规则可以用「下一步」逐次观察。');return}
+ if(confirm('将让 '+names[mode]+' 自动决策 3 次，第一回合现在开始，后两次按当前速度倒计时。每次会发送当前状态和已启用的记忆、对话。云端模型按用量计费。继续吗？')){
+  trial=3;paused=false;step('',true)
+ }
+};
+$('mode').onchange=()=>{
+ trial=0;
+ let m=$('mode').value,cloud=m.startsWith('deepseek');
+ if(m!=='rule'&&!(cloud?config.deepseek:config.ollama)){
+  alert('还没有配置该服务。请先解压项目，双击 Start.cmd，按窗口提示选择 '+(cloud?'DeepSeek':'Ollama')+'。离线版可直接玩。');m='rule'
+ }else if(m!=='rule'&&!confirm('选用 '+names[m]+' 后，每次手动发送、快捷指令或「下一步」都会把角色状态、当前消息和已启用的记忆与近期对话交给该服务。'+(cloud?'DeepSeek 按用量收费。':'请确认 Ollama 中的模型在本机运行。')+'继续吗？'))m='rule';
+ mode=m;$('mode').value=m;notice();paint()
+};
+if(location.protocol==='http:'&&location.hostname==='127.0.0.1')fetch('/config').then(r=>r.json()).then(c=>{config=c}).catch(()=>{});
+// 实验入口 2：规则决策。模型模式走同一个执行器，无法直接写状态或运行代码。
+function decide(input){
+ let s=input.message,[food,energy,mood]=Object.values(input.state);
+ let want=/电脑|游戏/.test(s)?'玩电脑':/睡|休息/.test(s)?'睡觉':/吃|冰箱|饭/.test(s)?'吃饭':/读|看书/.test(s)?'读书':/窗|月亮|星星/.test(s)?'看窗外':null;
+ function result(action,reason,reply){return {action,reason,reply:reply||actions[action][3]}}
+ if(s&&/为什么|为何/.test(s))return result('聊天','回顾上一条记录',events.find(e=>e.result.reason!=='回顾上一条记录')?.result.reason||'今天还没有可以回顾的决定。');
+ if(s&&/记得|我叫什么|我叫啥|我喜欢什么/.test(s))return result('聊天','按记忆开关查询记事本',input.memory.length?'我能看到的笔记写着「'+input.memory.join('；')+'」。':'现在没有读到笔记，我不想乱猜。');
+ if(s&&learn(s))return result('聊天','用户明确要求记录','好呀，我把它写进记事本啦。');
+ if(energy<20)return result('睡觉','精力低于 20，先补觉',want&&want!=='睡觉'?'不行啦，眼睛都快睁不开了……先让我睡一会儿。':null);
+ if(food<25)return result('吃饭','饱腹度低于 25，优先进食',want&&want!=='吃饭'?'肚子在抗议，先让我吃一口再说嘛。':null);
+ if(want)return result(want,'状态允许，接受你的邀请');
+ if(/摸|抱/.test(s))return result('聊天','识别到亲昵互动','唔……只许摸一下。好吧，再一下也可以。');
+ if(s)return result('聊天','未识别到具体动作，使用离线台词',/你好|嗨/.test(s)?'晚上好呀，给你留了靠窗的位置。':'耳朵竖起来啦。试试说「读本书」或「去玩电脑」吧。');
+ if(mood<45)return result('看窗外','心情低于 45，去透透气');
+ let cycle=['读书','玩电脑','看窗外','聊天'];return result(cycle[(cycle.indexOf(data.act)+1)%4],'没有紧急需求，按日常活动顺序切换')
+}
+function learn(s){return /^(我叫[^什啥？?]|我喜欢[^什？?])/.test(s)&&!/[?？]/.test(s)?s:s.replace(/^请?记住[：:，,\s]*/,'')!==s?s.replace(/^请?记住[：:，,\s]*/,''):''}
+async function step(message='',auto=false){
+ if(busy)return;busy=true;remaining=25;
+ const online=mode!=='rule'&&(!auto||trial>0);
+ if(!auto)trial=0;
+ if(auto&&online)trial--;
+ let source=online?names[mode]+(auto?' · 自主':''):auto?'定时规则':names[mode],started=performance.now();
+ let input={time:clock(),state:Object.fromEntries(labels.map((s,i)=>[s,data.stats[i]])),previous:data.act,memory:data.recall?[...data.memo]:[],recent:online&&data.recent?data.chat.filter(([w])=>w!=='提示').slice(-6):[],message};
+ if(message)say('我',message);if(!auto)notice();paint();
+ let result,usage=null,prompt;
+ try{
+  if(online){
+   calls++;let r=await fetch('/turn',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:mode,input}),signal:AbortSignal.timeout(65000)});
+   let packet=await r.json();if(!r.ok)throw Error(packet.error||'接口不可用');
+   result=packet.result;usage=packet.usage;prompt=packet.prompt;tokens+=usage.total||0
+  }else result=decide(input);
+  if(!Object.hasOwn(actions,result.action)||typeof result.reply!=='string'||typeof result.reason!=='string')throw Error('返回的动作无效');
+  const before=[...data.stats],change=actions[result.action][1],note=learn(message);
+  if(note)addMemo(note);
+  data.stats=data.stats.map((v,i)=>Math.max(0,Math.min(100,v+(i===3?(message?(/摸|抱/.test(message)?4:1):0):change[i]))));
+  data.time+=10;data.act=actor.act=result.action;actor.dest=actions[data.act][0];
+  events.unshift({time:clock(),source,input,prompt,result,写入笔记:note||null,变化:Object.fromEntries(labels.map((s,i)=>[s,data.stats[i]-before[i]])),usage,毫秒:Math.round(performance.now()-started)});events=events.slice(0,15);historyList();
+  if(!auto||online||result.action==='聊天')say('她',result.reply);else say('提示',clock()+'　'+actions[result.action][2]);
+ }catch(e){
+  let why=e.name==='TimeoutError'?'等待超时':e.message;
+  trial=0;notice('调用失败，已切回离线。'+why);say('提示','本回合未执行 · '+why);mode='rule';$('mode').value=mode
+ }finally{busy=false;remaining=25;save();paint()}
+}
+$('next').onclick=()=>step();$('test').onclick=()=>step('去玩电脑');
+$('send').onsubmit=e=>{e.preventDefault();let t=$('msg').value.trim();if(!busy&&t){$('msg').value='';step(t)}};
+for(let b of document.querySelectorAll('#talk .quick button'))b.onclick=()=>step(b.textContent);
+showChat();historyList();journal();paint();
+setInterval(()=>{if(!paused&&!busy&&!document.hidden&&!$('guide').open){remaining-=rate;if(remaining<=0)step('',true);tickLabel()}},1000)
+
+</script>
+</body></html>
