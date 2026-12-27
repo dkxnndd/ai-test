@@ -1,8 +1,25 @@
 # 雪奈的小屋
 
-一个面向 Windows 浏览器的日系 3D 角色与生活场景实验项目。当前版本是雪奈 0.6 可旋转三维胸像。角色鉴赏页包含全部造型和贴图生成代码，可离线导出模型。
+Windows 浏览器日系三维角色和场景实验。0.7 继续调整原创脸型、刘海和表情，另有 Unity 6.3 工程生成代码。旧版 0.6 保留方便对比。
 
-## 打开最新版本
+## 0.7 预览和 Unity 工程
+
+详细操作见 [试模指南](work/unity/README.md)。仓库提供生成源码，个人模型、打包生成的二进制文件、场景缓存和本机参考资料均未提交。若有独立的发行压缩包，解压后可直接使用其中的 Preview 和 Studio 两个目录。
+
+本地安装了 Node.js 后，在仓库根目录运行 `node work/seven/build.cjs`。双击生成的 `outputs/Yukina-Atelier-07.html` 就能预览，使用 `outputs/Yukina-ModelRoom-07.html` 读回 GLB。需要构建 Unity 工程时，从预览页导出精细版 `Yukina-07.glb` 和轻量版 `Yukina-07-Lite.glb` 到 outputs，也可使用下方的自动测试导出。
+
+```powershell
+node work/seven/build.cjs
+node work/seven/verify.cjs
+node work/seven/roundtrip.cjs
+node work/unity/prepare.cjs
+pwsh -File work/unity/check.ps1
+pwsh -File work/unity/package.ps1
+```
+
+第 2、3 步需本机 Playwright 和 Chrome。第 4 步将本项目的 0.7 精细版转成 Unity 使用的几何数据与贴图。最后两步需 PowerShell 7。用 Unity Hub 添加 `work/unity/Studio`，首次导入时生成场景。尚未在 Unity 编辑器实测。导入自己的模型时请使用不提交到仓库的独立目录并核对再分发许可。
+
+## 打开已保留的 0.6 页面
 
 1. 在 GitHub 仓库首页选择 **Code → Download ZIP**。在 Windows 里右键压缩包，选择“全部提取”。
 2. 打开 `outputs` 文件夹，双击 **Yukina-Atelier.html**。使用支持 WebGL 2 的 Chrome 或 Edge，打开浏览器的图形加速。这个页面能直接离线运行。

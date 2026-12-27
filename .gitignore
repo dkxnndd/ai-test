@@ -42,3 +42,25 @@ work/rig*.jpg
 work/sheet.jpg
 work/six*
 work/browser-export/
+
+# Local 0.7 previews, generated Unity payloads and user assets
+work/seven-*.jpg
+outputs/Yukina-*-07.html
+work/unity/Studio/SourceData/
+work/unity/Studio/Library/
+work/unity/Studio/Temp/
+work/unity/Studio/Logs/
+work/unity/Studio/UserSettings/
+work/unity/Studio/Obj/
+work/unity/Studio/Build*/
+work/unity/Studio/Assets/*
+!work/unity/Studio/Assets/Yukina/
+work/unity/Studio/Assets/Yukina/*
+!work/unity/Studio/Assets/Yukina/YukinaStage.cs
+!work/unity/Studio/Assets/Yukina/Portrait.shader
+!work/unity/Studio/Assets/Yukina/Editor/
+work/unity/Studio/Assets/Yukina/Editor/*.meta
+work/unity/Studio/*.csproj
+work/unity/Studio/*.sln*
+work/unity/Studio/ProjectSettings/*
+!work/unity/Studio/ProjectSettings/ProjectVersion.txt

@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; base-uri 'none'">
+<title>雪奈 · 角色鉴赏 0.7</title>
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;overflow:hidden;user-select:none;font:14px/1.55 'Segoe UI','Microsoft YaHei UI',sans-serif;color:var(--ink);--ink:#343145;--soft:#6b687e;--rule:#5040521c;--panel:#fffcfbec;--button:#f5f1f7;--accent:#625289;--hot:#ac5a82;--sky:#fefbf4;--haze:#ede8f0;--edge:#c7c7e4;--halo:#ffffff9e;--white:#fff}
+body.dark{--ink:#fff5fb;--soft:#cac8e0;--panel:#262439f4;--button:#37344c;--rule:#ffffff24;--accent:#8879ae;--hot:#e998b2;--sky:#62647e;--haze:#3a3759;--edge:#191a33;--halo:#efedff36}
+main{width:100vw;height:100dvh;position:relative;overflow:hidden;background:radial-gradient(ellipse at 39% 33%,var(--sky),var(--haze) 49%,var(--edge) 105%)}
+section{position:absolute;inset:0 clamp(318px,26.5vw,410px) 0 0;isolation:isolate}
+#stage{position:absolute;width:100%;height:100%;display:block;cursor:grab;touch-action:none}#stage:active{cursor:grabbing}
+.halo{position:absolute;left:50%;top:46%;height:81%;aspect-ratio:1;border:1px solid var(--halo);border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 0 0 16px #ffffff14,0 0 0 65px #ffffff12;pointer-events:none}
+.halo:after,.halo:before{content:"";position:absolute;inset:-22px;border:1px solid var(--halo);border-radius:50%}.halo:after{inset:-42px;border-style:dashed;opacity:.6}
+#stars{position:absolute;inset:0;overflow:hidden;pointer-events:none}#stars i{position:absolute;background:var(--white);clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%)}
+header,aside,nav,footer,#message{position:absolute}
+header{top:4.7%;left:4.5%;display:flex;align-items:center;gap:12px;pointer-events:none}
+header svg{width:42px;height:50px;color:var(--accent)}.name{font:600 28px/1.15 'SimSun',serif;letter-spacing:.16em}
+small,.caps{font-size:10px;font-weight:600;letter-spacing:.26em;color:var(--soft)}
+.glass{background:var(--panel);box-shadow:0 24px 66px #52416a18,0 2px 6px #56376e0b;border:1px solid var(--halo);backdrop-filter:blur(14px)}
+aside{width:clamp(286px,23.4vw,340px);right:clamp(22px,3.6vw,70px);top:50%;transform:translateY(-50%);max-height:94%;overflow:auto;border-radius:25px;padding:clamp(20px,1.85vw,30px);scrollbar-width:thin}
+.row,nav,button{display:flex;align-items:center;gap:7px} .row{justify-content:space-between}
+h1{font-size:20px;letter-spacing:.08em;font-weight:600;margin:0} button{font:inherit;cursor:pointer;justify-content:center;color:inherit;padding:9px 12px;background:none;border:1px solid transparent;border-radius:12px;transition:background .16s,color .16s,border-color .16s;white-space:nowrap}
+button:focus-visible,input:focus-visible{outline:2px solid #9489cc;outline-offset:2px}
+button:hover{color:var(--hot);background:var(--button)}button.active{background:var(--accent);color:white}
+#cycle{font-size:13px;background:var(--button);border-radius:23px;padding:6px 11px}#cycle.active{background:var(--accent)}
+#choices{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:19px 0 14px}
+#choices button{background:var(--button);border:1px solid var(--rule);padding:12px 6px;gap:10px}
+#choices button:hover{border-color:#af93c7}#choices button.active{background:var(--accent);border-color:transparent}#choices button:last-child.active{background:#b5527f}
+#choices svg{width:26px;height:24px}#choices button:last-child:not(.active) svg{color:var(--hot)}
+#mix{font-size:13px;color:var(--soft);padding:3px 0 13px}
+input{width:100%;accent-color:var(--accent);cursor:pointer;margin:8px 0;height:6px}
+.options{border-top:1px solid var(--rule);padding-top:13px}.options button{padding:7px 10px;font-size:13px}
+footer{right:4.1%;bottom:3.8%;text-align:right;font-size:11px;color:var(--soft);letter-spacing:.05em}
+nav{left:50%;bottom:4%;transform:translateX(-50%);padding:5px;gap:2px;border-radius:17px}
+nav button{font-size:13px;padding:8px 13px}nav span{height:17px;border-left:1px solid var(--rule);margin:0 4px}
+#exports{margin-top:13px;border-top:1px solid var(--rule);padding-top:10px}
+summary{cursor:pointer;list-style:none;font-size:12px;color:var(--soft);padding:2px 0}summary:after{content:'＋';float:right}details[open] summary:after{content:'−'}#exports button{background:var(--button);flex:1;padding:8px;font-size:12px;margin-top:7px}#exports p{font-size:11px;color:var(--soft);margin:7px 0 0}
+#message{left:50%;transform:translateX(-50%);top:8%;border-radius:16px;padding:10px 20px;text-align:center;max-width:94vw}
+.clean header,.clean aside,.clean footer,.clean nav{display:none}.clean section{inset:0}
+@media(max-height:670px){#choices button{padding:7px}aside{padding:16px}#choices{margin:11px 0}footer{display:none}}
+@media(max-width:980px){section{right:265px}aside{width:249px;right:15px;padding:15px}nav button{padding:7px 9px}#choices button{padding:10px 4px}footer{display:none}header svg{width:29px}.name{font-size:23px}}
+@media(max-width:740px) and (orientation:portrait){
+ section{inset:0 0 246px}aside{padding:12px 15px;top:auto;bottom:7px;right:8px;left:8px;transform:none;width:auto;border-radius:19px;max-height:45%}h1{font-size:16px}#choices{grid-template-columns:repeat(4,1fr);gap:5px;margin:8px 0}#choices button{font-size:13px;padding:7px 2px;gap:3px}#choices svg{width:19px;height:19px}.options{padding:5px 0 0}#mix{display:flex;gap:12px;padding:0 0 6px}#mix .row{gap:8px;white-space:nowrap;font-size:11px}.options button{padding:4px 12px}#exports{padding-top:3px;margin-top:5px}header{top:15px;left:15px;gap:5px}header svg{display:none}.name{font-size:18px}small{font-size:8px}nav{bottom:10px;gap:0}nav button{padding:6px 9px;font-size:12px}nav span{margin:0 1px}#cycle{padding:4px 10px}#message{width:max-content}}
+@media(max-height:630px) and (orientation:portrait){section{bottom:205px}#mix{display:none}#choices button{padding:4px}aside{max-height:39%}}
+</style></head>
+<body><main><section id="frame"><div class="halo"></div><div id="stars"></div><canvas id="stage" aria-label="雪奈的三维胸像，拖动旋转、滚轮缩放、双击回正"></canvas>
+<header><svg viewBox="-24 -24 48 48" stroke="currentColor" fill="none" stroke-width="1.35" stroke-linecap="round"><g id="ray"><path d="M0-22V0 M-5-17L0-12 5-17M-5-9L0-6 5-9"/><circle cy="-22" r="1"/></g><use href="#ray" transform="rotate(60)"/><use href="#ray" transform="rotate(120)"/><use href="#ray" transform="rotate(180)"/><use href="#ray" transform="rotate(240)"/><use href="#ray" transform="rotate(300)"/></svg><div><div class="name">雪奈</div><small>YUKINA　07</small></div></header>
+<nav class="glass" aria-label="镜头"><button id="portrait">肖像</button><button id="front">正面</button><button id="side">侧面</button><button id="close">近看</button><span></span><button id="pause">暂停</button><button id="light">夜景</button></nav></section>
+<aside class="glass">
+<div class="row"><h1>表情预览</h1><button id="cycle">▷　轮播</button></div>
+<div id="choices"></div>
+<div id="mix"><div class="row"><label for="strength">表情幅度</label><output id="amount">100%</output></div><input id="strength" type="range" min="0" max="100" value="100"></div>
+<div class="row options"><button id="neutral">自然</button><button id="follow">视线跟随</button><button id="spin">环绕</button></div>
+<details id="exports"><summary>导出 3D 模型 · GLB</summary>
+<div class="row"><button id="high">精细版</button><button id="lite">轻量版</button></div><p>包含胸像和打招呼动画。支持材质变体的软件还可切换脸红和爱心瞳。</p></details>
+</aside>
+<footer>拖动旋转　滚轮缩放　双击回正<br>数字键 1–8 切换　H 隐藏界面</footer>
+<div id="message" class="glass" role="status">正在生成雪奈的三维模型…</div>
+</main><script>
+'use strict';
+/*CODE*/
+</script></body></html>
