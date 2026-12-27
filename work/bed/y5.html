@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'">
+<title>雪奈 · 表情练习室</title>
+<style>
+*{box-sizing:border-box} [hidden]{display:none!important}
+:root{--ink:#37374e;--faint:#686983;--glass:#fffdfff0;--line:#68577c21;--highlight:#625a92;--pink:#cc688c;--tile:#f4f1f9;--a:#faf6fa;--b:#e0e1f5;--c:#ddd4e9}
+body{margin:0;color:var(--ink);font:14px/1.6 'Segoe UI','Microsoft YaHei UI',sans-serif;overflow:hidden;user-select:none}
+body.night{--ink:#fffffe;--glass:#282741f2;--line:#d9cbff28;--tile:#373450;--faint:#cccee1;--highlight:#7974b1;--pink:#f3a1b6;--a:#565078;--b:#343551;--c:#171a2b}
+main{height:100dvh;position:relative;background:radial-gradient(ellipse at 32% 41%,var(--a) 7%,var(--b) 62%,var(--c));overflow:hidden}
+#stage{position:absolute;inset:0 302px 0 0}
+#stage:before{content:"";position:absolute;inset:8% auto auto 50%;height:83%;aspect-ratio:1;transform:translateX(-50%);border-radius:100%;border:1px solid #ffffffa8;box-shadow:0 0 0 22px #ffffff19,0 0 0 64px #ffffff16;background:linear-gradient(#fffcfa3d,#fffcfa08)}
+#cv{position:absolute;display:block;width:100%;height:100%;touch-action:none;cursor:grab}#cv:active{cursor:grabbing}
+header,aside,.dock,#message,#tip{position:absolute}header{top:5%;left:3.5%;pointer-events:none;display:flex;gap:11px;align-items:center}
+h1{font-family:SimSun,"Microsoft YaHei",sans-serif;font-weight:600;font-size:27px;letter-spacing:.15em;margin:0;line-height:1.18}.micro{font-size:10px;font-weight:600;letter-spacing:.28em;color:var(--faint)}
+.panel{background:var(--glass);border-radius:22px;border:1px solid #ffffff59;box-shadow:0 16px 47px #37275813,0 2px 5px #38265807;backdrop-filter:blur(16px)}
+aside{right:3vw;top:50%;transform:translateY(-50%);width:274px;max-height:94%;padding:23px;overflow:auto;scrollbar-width:thin}
+h2{font-size:18px;letter-spacing:.08em;font-weight:600;margin:0}
+.row,.dock,button{display:flex;justify-content:center;align-items:center;gap:7px}.row{justify-content:space-between}
+button{border:none;background:transparent;font:inherit;color:inherit;cursor:pointer;border-radius:12px;transition:background .2s,color .2s;padding:9px 10px;white-space:nowrap}
+button:hover{background:var(--tile);color:var(--pink)}button:focus-visible{outline:2px solid #9d8aef}
+button[aria-pressed=true]{color:#fff;background:var(--highlight);box-shadow:0 4px 10px #63588a25}
+#choices{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:16px 0}
+#choices button{background:var(--tile);padding:12px 6px}#choices button:hover{box-shadow:0 0 0 1px #a695cf77 inset}
+#choices button[aria-pressed=true]{background:var(--highlight)}#choices svg{height:22px;width:25px}
+#choices button:last-child[aria-pressed=true]{background:#b65580}
+kbd{font:12px 'Segoe UI',sans-serif;min-width:20px;text-align:center;color:var(--faint);border:1px solid var(--line);border-radius:5px}
+.line{border-top:1px solid var(--line);padding-top:14px}
+label,.quiet{color:var(--faint);font-size:13px}input{width:100%;accent-color:var(--highlight);cursor:pointer;margin:9px 0 14px}#val{font-size:12px}
+.dock{bottom:4%;left:50%;transform:translateX(-50%);padding:5px;border-radius:17px;gap:1px}.dock button{padding:8px 14px}
+#tip{bottom:3.2%;right:4%;color:var(--faint);font-size:12px}
+#message{bottom:17%;left:50%;transform:translateX(-50%);padding:10px 16px;max-width:96%;width:max-content}
+.clean header,.clean .dock,.clean aside,.clean #tip{display:none}.clean #stage{right:0}
+@media(min-width:1400px){#stage{right:345px}aside{right:5vw;width:296px}}
+@media(max-height:650px){#choices button{padding:7px}#choices{margin:8px 0}aside{padding:14px;max-height:92%}#tip{display:none}.line{padding-top:8px}input{margin:4px 0}}
+@media(max-width:860px){#stage{right:250px}aside{width:236px;padding:14px;right:12px}#tip{display:none}.dock button{padding:7px 10px}}
+@media(max-width:680px) and (orientation:portrait){#stage{inset:0 0 212px}aside{right:10px;left:10px;bottom:10px;top:auto;transform:none;width:auto;padding:12px}#choices{grid-template-columns:repeat(4,1fr);gap:5px;margin:7px 0}#choices button{padding:8px 3px;font-size:13px;gap:3px}#choices svg{height:17px;width:19px}#tip,.line,.row span.micro,#val,input,header svg{display:none}header{top:3%}h1{font-size:21px}.dock{bottom:2%}.clean #stage{bottom:0}h2{font-size:16px}aside .row:last-child button{padding:6px 12px}}
+</style></head>
+<body><main><div id="stage"><canvas id="cv" aria-label="雪奈的三维角色肖像，可以左右拖动旋转"></canvas>
+<nav class="dock panel"><button id="near" aria-pressed="false">近看</button><button id="front">回正</button><button id="pause">暂停</button><button id="night">夜景</button></nav></div>
+<header><svg width="44" height="44" viewBox="-24 -24 48 48" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><g id="spoke"><path d="M0-22V0M-5-18 0-13 5-18M-6-12 0-7 6-12"/></g><use href="#spoke" transform="rotate(60)"/><use href="#spoke" transform="rotate(120)"/><use href="#spoke" transform="rotate(180)"/><use href="#spoke" transform="rotate(240)"/><use href="#spoke" transform="rotate(300)"/></svg><div><h1>雪奈</h1><div class="micro">YUKINA</div></div></header>
+<aside class="panel"><div class="row"><h2>表情练习室</h2><span class="micro">FACE　/　01</span></div>
+<div id="choices"></div>
+<div class="line row"><label for="amount">表情幅度</label><span id="val">100%</span></div>
+<input type="range" id="amount" min="0" max="100" value="100" aria-label="表情幅度">
+<div class="row"><button id="normal" aria-pressed="true">自然</button><button id="track" aria-pressed="false">跟随鼠标</button><button id="auto" aria-pressed="false">轮播</button></div></aside>
+<div id="tip">拖动旋转　滚轮缩放　按 H 隐藏界面</div>
+<div id="message" class="panel" hidden role="alert"></div></main>
+<script>
+'use strict';
+/*FACE*/
+</script></body></html>

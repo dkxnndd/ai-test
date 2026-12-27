@@ -1,0 +1,1 @@
+const fs=require('node:fs');process.chdir(__dirname);const src=['expression5','sculpt5','costume5','draw5','control5'].map(n=>fs.readFileSync(n+'.js','utf8')).join('\n');new Function(src);fs.writeFileSync('../../outputs/Yukina-Face.html',fs.readFileSync('y5.html','utf8').replace('/*FACE*/',()=>src));
