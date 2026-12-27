@@ -1,0 +1,37 @@
+# Personal media and local inputs
+private/
+reference/
+captures/
+*.mp4
+*.mov
+*.mkv
+*.webm
+*.avi
+*.wav
+*.m4a
+*.vrm
+*.vroid
+*.blend*
+*.fbx
+*.glb
+*.unitypackage
+*.zip
+*.exe
+*.msi
+
+# Local preferences, credentials and temporary build files
+.env
+.env.*
+*.local
+*.log
+secrets/
+*.pem
+*.key
+*.pfx
+node_modules/
+*.pyc
+__pycache__/
+.DS_Store
+Thumbs.db
+receipt*.json
+*Receipt.json
